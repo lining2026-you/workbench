@@ -5,1565 +5,410 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#6366f1">
-<title>我的工作台</title>
+<meta name="theme-color" content="#ec4899">
+<title>亲子生活管理工作台</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  :root {
-    --primary: #6366f1;
-    --primary-dark: #4f46e5;
-    --primary-light: #818cf8;
-    --bg: #f5f5f7;
-    --card: #ffffff;
-    --text: #1d1d1f;
-    --text-secondary: #6e6e73;
-    --border: #e5e5ea;
-    --success: #34c759;
-    --warning: #ff9f0a;
-    --danger: #ff3b30;
-    --shadow: 0 2px 12px rgba(0,0,0,0.06);
-    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  html, body {
-    height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    -webkit-font-smoothing: antialiased;
-    overscroll-behavior: none;
-  }
-  body { display: flex; flex-direction: column; min-height: 100vh; }
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --pink:#ec4899; --pink-dark:#db2777; --pink-light:#f9a8d4;
+  --blue:#3b82f6; --blue-light:#93c5fd;
+  --green:#22c55e; --orange:#f97316; --purple:#a855f7; --teal:#14b8a6;
+  --bg:#fdf2f8; --card:#fff; --text:#1f2937; --text2:#6b7280;
+  --border:#f3d4e3; --shadow:0 2px 12px rgba(236,72,153,0.08);
+  --shadow-lg:0 8px 32px rgba(236,72,153,0.15);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; overscroll-behavior:none; }
+body { display:flex; flex-direction:column; min-height:100vh; }
 
-  /* 顶部栏 */
-  .header {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    color: #fff;
-    padding: calc(var(--safe-top) + 14px) 16px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 12px rgba(99,102,241,0.25);
-  }
-  .menu-btn {
-    background: rgba(255,255,255,0.18);
-    border: none;
-    color: #fff;
-    width: 40px; height: 40px;
-    border-radius: 12px;
-    font-size: 20px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: background .2s, transform .15s;
-    flex-shrink: 0;
-  }
-  .menu-btn:active { background: rgba(255,255,255,0.32); transform: scale(0.94); }
-  .header-title { font-size: 18px; font-weight: 600; flex: 1; }
-  .header-date { font-size: 12px; opacity: 0.85; font-weight: 400; }
+.header { background:linear-gradient(135deg,var(--pink) 0%,var(--pink-dark) 100%); color:#fff; padding:calc(var(--st)+12px) 14px 12px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:100; box-shadow:0 2px 12px rgba(236,72,153,0.25); }
+.menu-btn { background:rgba(255,255,255,0.2); border:none; color:#fff; width:38px; height:38px; border-radius:11px; font-size:19px; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.menu-btn:active { background:rgba(255,255,255,0.35); transform:scale(0.94); }
+.header-title { font-size:17px; font-weight:600; flex:1; }
+.header-date { font-size:11px; opacity:0.85; }
+.points-pill { background:rgba(255,255,255,0.25); padding:5px 12px; border-radius:14px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px; }
 
-  /* 侧边栏遮罩 */
-  .overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.4);
-    z-index: 200;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .3s;
-  }
-  .overlay.show { opacity: 1; pointer-events: auto; }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:200; opacity:0; pointer-events:none; transition:opacity .3s; }
+.overlay.show { opacity:1; pointer-events:auto; }
+.sidebar { position:fixed; top:0; left:0; bottom:0; width:80%; max-width:330px; background:#fff; z-index:300; transform:translateX(-100%); transition:transform .3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; padding-top:var(--st); box-shadow:4px 0 32px rgba(0,0,0,0.15); }
+.sidebar.open { transform:translateX(0); }
+.sidebar-header { padding:22px 18px 16px; background:linear-gradient(135deg,var(--pink) 0%,var(--pink-dark) 100%); color:#fff; }
+.sidebar-title { font-size:18px; font-weight:700; }
+.sidebar-sub { font-size:12px; opacity:0.9; margin-top:3px; }
+.nav-list { flex:1; padding:10px 8px; overflow-y:auto; }
+.nav-section { font-size:11px; color:var(--text2); font-weight:600; padding:14px 12px 6px; text-transform:uppercase; letter-spacing:0.5px; }
+.nav-item { display:flex; align-items:center; gap:12px; padding:12px 12px; border-radius:13px; cursor:pointer; transition:background .15s; font-size:14px; font-weight:500; margin-bottom:2px; }
+.nav-item:active { background:var(--bg); }
+.nav-item.active { background:rgba(236,72,153,0.1); color:var(--pink); }
+.nav-icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.nav-item.active .nav-icon { background:var(--pink); color:#fff; }
+.nav-item:not(.active) .nav-icon { background:var(--bg); }
+.nav-text { flex:1; }
+.nav-badge { font-size:11px; background:var(--pink); color:#fff; padding:2px 7px; border-radius:9px; min-width:18px; text-align:center; }
+.sidebar-footer { padding:14px 18px calc(var(--sb)+14px); border-top:1px solid var(--border); font-size:11px; color:var(--text2); text-align:center; }
 
-  /* 侧边栏 */
-  .sidebar {
-    position: fixed;
-    top: 0; left: 0; bottom: 0;
-    width: 78%; max-width: 320px;
-    background: #fff;
-    z-index: 300;
-    transform: translateX(-100%);
-    transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex; flex-direction: column;
-    padding-top: var(--safe-top);
-    box-shadow: 4px 0 32px rgba(0,0,0,0.15);
-  }
-  .sidebar.open { transform: translateX(0); }
-  .sidebar-header {
-    padding: 24px 20px 20px;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .sidebar-avatar {
-    width: 60px; height: 60px;
-    border-radius: 50%;
-    background: #fff;
-    flex-shrink: 0;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  }
-  .sidebar-avatar svg { width: 100%; height: 100%; display: block; }
-  .sidebar-title { font-size: 18px; font-weight: 600; }
-  .sidebar-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+.main { flex:1; padding:14px; padding-bottom:calc(var(--sb)+90px); overflow-y:auto; }
+.page { display:none; } .page.active { display:block; animation:fadeIn .3s; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
 
-  .nav-list { flex: 1; padding: 12px 10px; overflow-y: auto; }
-  .nav-item {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 14px;
-    border-radius: 14px;
-    cursor: pointer;
-    transition: background .15s;
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 500;
-    margin-bottom: 4px;
-  }
-  .nav-item:active { background: var(--bg); }
-  .nav-item.active { background: rgba(99,102,241,0.1); color: var(--primary); }
-  .nav-icon {
-    width: 36px; height: 36px;
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-  }
-  .nav-item.active .nav-icon { background: var(--primary); color: #fff; }
-  .nav-item:not(.active) .nav-icon { background: var(--bg); }
-  .nav-text { flex: 1; }
-  .nav-badge {
-    font-size: 12px;
-    background: var(--danger);
-    color: #fff;
-    padding: 2px 8px;
-    border-radius: 10px;
-    min-width: 20px;
-    text-align: center;
-  }
-  .nav-item.active .nav-badge { background: rgba(255,255,255,0.3); }
+.card { background:var(--card); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+.card-title { font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+.card-title-icon { display:flex; align-items:center; gap:8px; }
 
-  .sidebar-footer {
-    padding: 16px 20px calc(var(--safe-bottom) + 16px);
-    border-top: 1px solid var(--border);
-    font-size: 12px;
-    color: var(--text-secondary);
-    text-align: center;
-  }
+.welcome { background:linear-gradient(135deg,var(--pink) 0%,#a855f7 100%); color:#fff; border-radius:20px; padding:20px; margin-bottom:14px; box-shadow:var(--shadow-lg); }
+.welcome h2 { font-size:20px; font-weight:700; margin-bottom:4px; }
+.welcome p { font-size:13px; opacity:0.9; }
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+.stat-box { background:rgba(255,255,255,0.18); border-radius:12px; padding:10px 4px; text-align:center; }
+.stat-box-num { font-size:18px; font-weight:700; }
+.stat-box-label { font-size:10px; opacity:0.9; margin-top:2px; }
 
-  /* 主内容 */
-  .main {
-    flex: 1;
-    padding: 16px;
-    padding-bottom: calc(var(--safe-bottom) + 80px);
-    overflow-y: auto;
-  }
+.pet-card { background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%); border-radius:20px; padding:18px; margin-bottom:14px; box-shadow:0 8px 24px rgba(251,191,36,0.3); text-align:center; position:relative; overflow:hidden; }
+.pet-svg-wrap { height:130px; display:flex; align-items:center; justify-content:center; margin:6px 0; }
+.pet-svg-wrap svg { animation:petBob 2.5s ease-in-out infinite; transform-origin:center bottom; }
+@keyframes petBob { 0%,100%{transform:translateY(0) rotate(-1deg);} 50%{transform:translateY(-5px) rotate(1deg);} }
+.pet-name { font-size:15px; font-weight:700; color:#78350f; }
+.pet-level { font-size:12px; color:#92400e; margin-top:2px; }
+.pet-progress { height:8px; background:rgba(120,53,15,0.2); border-radius:4px; margin-top:10px; overflow:hidden; }
+.pet-progress-fill { height:100%; background:linear-gradient(90deg,#f59e0b,#d97706); border-radius:4px; transition:width .5s; }
+.pet-actions { display:flex; gap:8px; margin-top:12px; }
+.pet-btn { flex:1; background:rgba(255,255,255,0.7); border:none; border-radius:11px; padding:10px; font-size:13px; font-weight:600; color:#78350f; cursor:pointer; }
+.pet-btn:active { transform:scale(0.95); }
+.pet-btn.feed { background:#f59e0b; color:#fff; }
 
-  /* 欢迎卡片 */
-  .welcome-card {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-    color: #fff;
-    border-radius: 20px;
-    padding: 24px 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(99,102,241,0.25);
-  }
-  .welcome-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-  .welcome-card p { font-size: 13px; opacity: 0.9; }
-  .welcome-stats {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    margin-top: 18px;
-  }
-  .stat-mini {
-    background: rgba(255,255,255,0.15);
-    border-radius: 12px;
-    padding: 10px 2px;
-    text-align: center;
-  }
-  .stat-mini-num { font-size: 16px; font-weight: 700; }
-  .stat-mini-label { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+.module-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+.module-card { background:var(--card); border-radius:16px; padding:14px; box-shadow:var(--shadow); cursor:pointer; position:relative; overflow:hidden; }
+.module-card:active { transform:scale(0.97); }
+.module-icon { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:8px; }
+.module-title { font-size:13px; font-weight:600; }
+.module-sub { font-size:11px; color:var(--text2); margin-top:2px; }
+.module-done { position:absolute; top:10px; right:10px; font-size:10px; padding:2px 7px; border-radius:8px; font-weight:600; }
 
-  /* 猴子成长卡片 */
-  .monkey-card {
-    background: linear-gradient(160deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);
-    border-radius: 24px;
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(251,191,36,0.3);
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-  .monkey-card.dead {
-    background: linear-gradient(160deg, #e5e7eb 0%, #d1d5db 50%, #9ca3af 100%);
-    box-shadow: 0 8px 24px rgba(156,163,175,0.3);
-  }
-  .monkey-stage {
-    position: absolute;
-    top: 14px; left: 16px;
-    background: rgba(0,0,0,0.25);
-    color: #fff;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 10px;
-    font-weight: 600;
-  }
-  .monkey-days {
-    position: absolute;
-    top: 14px; right: 16px;
-    background: rgba(0,0,0,0.25);
-    color: #fff;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 10px;
-    font-weight: 600;
-  }
-  .monkey-svg-wrap {
-    height: 180px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 8px 0;
-  }
-  .monkey-svg-wrap svg {
-    transition: transform .6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform-origin: center bottom;
-  }
-  .monkey-svg-wrap.alive svg { animation: monkeyBob 2.4s ease-in-out infinite; }
-  @keyframes monkeyBob {
-    0%, 100% { transform: translateY(0) rotate(-1deg); }
-    50% { transform: translateY(-6px) rotate(1deg); }
-  }
-  .monkey-name { font-size: 15px; font-weight: 700; color: #78350f; margin-bottom: 2px; }
-  .monkey-card.dead .monkey-name { color: #4b5563; }
-  .monkey-tip { font-size: 12px; color: #92400e; margin-bottom: 14px; min-height: 16px; }
-  .monkey-card.dead .monkey-tip { color: #4b5563; }
+.btn { background:var(--pink); color:#fff; border:none; border-radius:12px; padding:12px 18px; font-size:14px; font-weight:600; cursor:pointer; width:100%; }
+.btn:active { transform:scale(0.97); }
+.btn.outline { background:#fff; color:var(--pink); border:1.5px solid var(--pink); }
+.btn.ghost { background:var(--bg); color:var(--text); }
+.btn.speak { background:linear-gradient(135deg,#a855f7,#7c3aed); }
+.btn-row { display:flex; gap:8px; margin-top:10px; }
+.btn-row .btn { flex:1; }
 
-  .checkin-btn {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    padding: 14px 28px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(217,119,6,0.4);
-    transition: transform .15s, box-shadow .2s;
-    width: 100%;
-  }
-  .checkin-btn:active { transform: scale(0.96); }
-  .checkin-btn.done {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    box-shadow: 0 4px 14px rgba(5,150,105,0.4);
-  }
-  .checkin-btn.dead {
-    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
-    box-shadow: 0 4px 14px rgba(75,85,99,0.4);
-  }
-  .streak-info {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px dashed rgba(120,53,15,0.25);
-  }
-  .streak-item { text-align: center; }
-  .streak-num { font-size: 18px; font-weight: 700; color: #78350f; }
-  .monkey-card.dead .streak-num { color: #4b5563; }
-  .streak-label { font-size: 10px; color: #92400e; margin-top: 2px; }
-  .monkey-card.dead .streak-label { color: #6b7280; }
+.speak-fab { position:fixed; right:16px; bottom:calc(var(--sb)+20px); width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,#a855f7,#7c3aed); color:#fff; border:none; box-shadow:0 6px 20px rgba(168,85,247,0.4); font-size:22px; cursor:pointer; z-index:90; display:flex; align-items:center; justify-content:center; }
+.speak-fab:active { transform:scale(0.9); }
+.speak-fab.speaking { animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 6px 20px rgba(168,85,247,0.4);} 50%{box-shadow:0 6px 30px rgba(168,85,247,0.8);} }
 
-  /* 概览卡片 */
-  .overview-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .overview-card {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-    transition: transform .15s, box-shadow .15s;
-    position: relative;
-    overflow: hidden;
-  }
-  .overview-card:active { transform: scale(0.97); }
-  .overview-card-icon {
-    width: 40px; height: 40px;
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-    margin-bottom: 10px;
-  }
-  .overview-card-title { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
-  .overview-card-value { font-size: 22px; font-weight: 700; }
-  .overview-card-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
-  .overview-card-bar {
-    height: 4px;
-    background: var(--bg);
-    border-radius: 2px;
-    margin-top: 10px;
-    overflow: hidden;
-  }
-  .overview-card-bar-fill {
-    height: 100%;
-    border-radius: 2px;
-    transition: width .4s;
-  }
+.task-item { background:var(--card); border-radius:14px; padding:13px 14px; box-shadow:var(--shadow); display:flex; align-items:center; gap:11px; margin-bottom:8px; animation:slideIn .25s; }
+@keyframes slideIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+.task-check { width:24px; height:24px; border:2px solid var(--border); border-radius:50%; flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; transition:all .2s; }
+.task-check.done { background:var(--green); border-color:var(--green); }
+.task-check.done::after { content:"✓"; }
+.task-content { flex:1; }
+.task-text { font-size:14px; line-height:1.4; }
+.task-item.done .task-text { color:var(--text2); text-decoration:line-through; }
+.task-meta { font-size:11px; color:var(--text2); margin-top:3px; }
+.task-points { font-size:11px; color:var(--pink); font-weight:600; background:rgba(236,72,153,0.1); padding:2px 8px; border-radius:8px; }
+.task-speak { background:none; border:none; font-size:16px; width:30px; height:30px; cursor:pointer; opacity:0.6; }
+.task-speak:active { opacity:1; }
 
-  /* 计划页 */
-  .plan-header {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-    display: flex; align-items: center; gap: 16px;
-  }
-  .plan-header-icon {
-    width: 56px; height: 56px;
-    border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
-    flex-shrink: 0;
-  }
-  .plan-header-info { flex: 1; }
-  .plan-header-title { font-size: 18px; font-weight: 700; }
-  .plan-header-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.quiz-question { font-size:22px; font-weight:700; text-align:center; padding:20px; background:var(--bg); border-radius:14px; margin-bottom:12px; }
+.quiz-input { width:100%; border:2px solid var(--border); border-radius:12px; padding:14px; font-size:18px; text-align:center; outline:none; font-family:inherit; }
+.quiz-input:focus { border-color:var(--pink); }
+.quiz-result { text-align:center; padding:16px; border-radius:14px; margin-top:12px; font-size:15px; font-weight:600; }
+.quiz-result.correct { background:rgba(34,197,94,0.15); color:var(--green); }
+.quiz-result.wrong { background:rgba(239,68,68,0.15); color:#ef4444; }
+.quiz-stats { display:flex; justify-content:space-around; margin:10px 0; font-size:13px; }
+.quiz-stat { text-align:center; }
+.quiz-stat-num { font-size:18px; font-weight:700; color:var(--pink); }
+.quiz-stat-label { font-size:11px; color:var(--text2); }
 
-  .progress-card {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-  }
-  .progress-card-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .progress-row:last-child { margin-bottom: 0; }
-  .progress-label { font-size: 13px; color: var(--text-secondary); width: 80px; flex-shrink: 0; }
-  .progress-track { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
-  .progress-num { font-size: 12px; font-weight: 600; width: 50px; text-align: right; }
+.calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:10px; }
+.cal-head { text-align:center; font-size:11px; color:var(--text2); padding:6px 0; font-weight:600; }
+.cal-day { aspect-ratio:1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; background:var(--bg); position:relative; cursor:pointer; }
+.cal-day.empty { background:transparent; }
+.cal-day.today { border:2px solid var(--pink); font-weight:700; }
+.cal-day.has-record { background:rgba(236,72,153,0.2); }
+.cal-day.full { background:var(--pink); color:#fff; font-weight:700; }
+.cal-day .cal-dot { position:absolute; bottom:3px; width:4px; height:4px; border-radius:50%; background:var(--pink); }
 
-  /* 添加输入区 */
-  .add-section {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-  }
-  .add-row { display: flex; gap: 8px; }
-  .add-input {
-    flex: 1;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 14px;
-    background: var(--bg);
-    outline: none;
-    transition: border-color .2s;
-    font-family: inherit;
-  }
-  .add-input:focus { border-color: var(--primary); background: #fff; }
-  .add-btn {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 0 18px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .2s, transform .15s;
-    flex-shrink: 0;
-  }
-  .add-btn:active { background: var(--primary-dark); transform: scale(0.95); }
+.tianzi { display:inline-block; width:64px; height:64px; border:2px solid #d1d5db; position:relative; background:#fff; margin:2px; flex-shrink:0; }
+.tianzi::before, .tianzi::after { content:""; position:absolute; }
+.tianzi::before { left:50%; top:0; bottom:0; width:0; border-left:1px dashed #d1d5db; border-right:1px dashed #d1d5db; }
+.tianzi::after { top:50%; left:0; right:0; height:0; border-top:1px dashed #d1d5db; border-bottom:1px dashed #d1d5db; }
+.tianzi-char { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; color:#9ca3af; font-family:"KaiTi","STKaiti",serif; }
 
-  /* 任务/记录列表 */
-  .section-title {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 4px 4px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .section-title-count { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+.schulte-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; max-width:280px; margin:0 auto; }
+.schulte-cell { aspect-ratio:1; background:var(--card); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; cursor:pointer; box-shadow:var(--shadow); transition:all .15s; }
+.schulte-cell:active { transform:scale(0.92); }
+.schulte-cell.done { background:var(--green); color:#fff; }
+.schulte-cell.wrong { background:#ef4444; color:#fff; animation:shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
 
-  .task-list { display: flex; flex-direction: column; gap: 10px; }
-  .task-item {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: var(--shadow);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    animation: slideIn .25s ease;
-  }
-  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  .task-check {
-    width: 24px; height: 24px;
-    border: 2px solid var(--border);
-    border-radius: 50%;
-    flex-shrink: 0;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: all .2s;
-    font-size: 14px;
-    color: #fff;
-  }
-  .task-check.done { background: var(--success); border-color: var(--success); }
-  .task-check.done::after { content: "✓"; }
-  .task-content { flex: 1; }
-  .task-text { font-size: 14px; line-height: 1.4; }
-  .task-item.done .task-text { color: var(--text-secondary); text-decoration: line-through; }
-  .task-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
-  .task-delete {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 18px;
-    width: 28px; height: 28px;
-    border-radius: 8px;
-    cursor: pointer;
-    opacity: 0.5;
-    transition: opacity .2s, background .2s;
-  }
-  .task-delete:active { background: rgba(255,59,48,0.1); color: var(--danger); opacity: 1; }
+.progress-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.progress-label { font-size:13px; color:var(--text2); width:70px; flex-shrink:0; }
+.progress-track { flex:1; height:8px; background:var(--bg); border-radius:4px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:4px; transition:width .5s; }
+.progress-num { font-size:12px; font-weight:600; width:45px; text-align:right; }
 
-  /* 攒钱专用 */
-  .money-display {
-    background: linear-gradient(135deg, #34c759 0%, #30b0c7 100%);
-    color: #fff;
-    border-radius: 20px;
-    padding: 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(52,199,89,0.25);
-    text-align: center;
-  }
-  .money-label { font-size: 13px; opacity: 0.9; margin-bottom: 8px; }
-  .money-amount { font-size: 36px; font-weight: 700; letter-spacing: -1px; }
-  .money-target { font-size: 13px; opacity: 0.85; margin-top: 8px; }
-  .money-progress { height: 8px; background: rgba(255,255,255,0.25); border-radius: 4px; margin-top: 16px; overflow: hidden; }
-  .money-progress-fill { height: 100%; background: #fff; border-radius: 4px; transition: width .5s; }
+.toast { position:fixed; top:calc(var(--st)+60px); left:50%; transform:translateX(-50%) translateY(-20px); background:rgba(0,0,0,0.8); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; z-index:500; opacity:0; pointer-events:none; transition:all .25s; white-space:nowrap; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-  .money-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .money-btn {
-    background: var(--card);
-    border: none;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: transform .15s;
-  }
-  .money-btn:active { transform: scale(0.96); }
-  .money-btn.in { color: var(--success); }
-  .money-btn.out { color: var(--danger); }
-  .money-btn.set { color: var(--primary); grid-column: span 2; }
+.points-pop { position:fixed; top:40%; left:50%; transform:translateX(-50%); font-size:32px; font-weight:900; color:var(--pink); z-index:600; pointer-events:none; opacity:0; animation:pointsPop 1.2s ease; }
+@keyframes pointsPop { 0%{opacity:0;transform:translateX(-50%) translateY(20px) scale(0.5);} 30%{opacity:1;transform:translateX(-50%) translateY(-10px) scale(1.2);} 100%{opacity:0;transform:translateX(-50%) translateY(-60px) scale(1);} }
 
-  /* 体重打卡专用 */
-  .weight-display {
-    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
-    color: #fff;
-    border-radius: 20px;
-    padding: 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(14,165,233,0.25);
-    text-align: center;
-  }
-  .weight-current { font-size: 13px; opacity: 0.9; margin-bottom: 8px; }
-  .weight-amount { font-size: 40px; font-weight: 700; letter-spacing: -1px; }
-  .weight-unit { font-size: 16px; font-weight: 400; margin-left: 4px; }
-  .weight-trend { font-size: 13px; opacity: 0.9; margin-top: 8px; min-height: 18px; }
-  .weight-progress { height: 8px; background: rgba(255,255,255,0.25); border-radius: 4px; margin-top: 16px; overflow: hidden; }
-  .weight-progress-fill { height: 100%; background: #fff; border-radius: 4px; transition: width .5s; }
+.empty { text-align:center; padding:30px 16px; color:var(--text2); }
+.empty-icon { font-size:40px; margin-bottom:8px; opacity:0.3; }
+.empty-text { font-size:13px; }
 
-  .weight-input-row { display: flex; gap: 8px; }
-  .weight-input {
-    flex: 1;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 14px;
-    background: var(--bg);
-    outline: none;
-    transition: border-color .2s;
-    font-family: inherit;
-  }
-  .weight-input:focus { border-color: var(--primary); background: #fff; }
+.weight-big { font-size:38px; font-weight:700; color:var(--pink); }
+.weight-input { width:100%; border:2px solid var(--border); border-radius:12px; padding:12px; font-size:16px; outline:none; font-family:inherit; margin-bottom:10px; }
+.weight-input:focus { border-color:var(--pink); }
 
-  /* 空状态 */
-  .empty {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-secondary);
-  }
-  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
-  .empty-text { font-size: 14px; }
-
-  /* 模态框 */
-  .modal {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 400;
-    display: flex; align-items: flex-end; justify-content: center;
-    opacity: 0; pointer-events: none;
-    transition: opacity .25s;
-  }
-  .modal.show { opacity: 1; pointer-events: auto; }
-  .modal-content {
-    background: #fff;
-    width: 100%; max-width: 500px;
-    border-radius: 24px 24px 0 0;
-    padding: 20px;
-    padding-bottom: calc(var(--safe-bottom) + 20px);
-    transform: translateY(100%);
-    transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .modal.show .modal-content { transform: translateY(0); }
-  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
-  .modal-title { font-size: 17px; font-weight: 600; margin-bottom: 16px; text-align: center; }
-  .modal-input {
-    width: 100%;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 16px;
-    outline: none;
-    margin-bottom: 12px;
-    font-family: inherit;
-  }
-  .modal-input:focus { border-color: var(--primary); }
-  .modal-actions { display: flex; gap: 10px; }
-  .modal-btn {
-    flex: 1;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .modal-btn.cancel { background: var(--bg); color: var(--text); }
-  .modal-btn.confirm { background: var(--primary); color: #fff; }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    top: calc(var(--safe-top) + 70px);
-    left: 50%;
-    transform: translateX(-50%) translateY(-20px);
-    background: rgba(0,0,0,0.8);
-    color: #fff;
-    padding: 10px 20px;
-    border-radius: 20px;
-    font-size: 14px;
-    z-index: 500;
-    opacity: 0;
-    pointer-events: none;
-    transition: all .25s;
-    white-space: nowrap;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* tab 隐藏 */
-  .page { display: none; }
-  .page.active { display: block; }
+.input-row { display:flex; gap:8px; }
+.input-row .input { flex:1; }
+.input { width:100%; border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; font-size:14px; background:var(--bg); outline:none; font-family:inherit; }
+.input:focus { border-color:var(--pink); background:#fff; }
+.add-btn { background:var(--pink); color:#fff; border:none; border-radius:12px; padding:0 16px; font-size:14px; font-weight:600; cursor:pointer; flex-shrink:0; }
 </style>
 </head>
 <body>
 
-<!-- 顶部栏 -->
 <div class="header">
-  <button class="menu-btn" id="menuBtn" aria-label="菜单">☰</button>
+  <button class="menu-btn" id="menuBtn">☰</button>
   <div style="flex:1">
-    <div class="header-title" id="headerTitle">我的工作台</div>
+    <div class="header-title" id="headerTitle">亲子管理工作台</div>
     <div class="header-date" id="headerDate"></div>
   </div>
+  <div class="points-pill" id="pointsPill">⭐ 0</div>
 </div>
 
-<!-- 遮罩 -->
 <div class="overlay" id="overlay"></div>
 
-<!-- 侧边栏 -->
 <div class="sidebar" id="sidebar">
   <div class="sidebar-header">
-    <div class="sidebar-avatar" id="avatarBox"></div>
-    <div>
-      <div class="sidebar-title">我的工作台</div>
-      <div class="sidebar-sub">让每一天都有计划</div>
-    </div>
+    <div class="sidebar-title">亲子管理工作台</div>
+    <div class="sidebar-sub">宁妈养成 · 悠悠成长</div>
   </div>
   <div class="nav-list" id="navList">
-    <div class="nav-item active" data-page="home">
-      <div class="nav-icon">🏠</div>
-      <div class="nav-text">首页概览</div>
-    </div>
-    <div class="nav-item" data-page="study">
-      <div class="nav-icon">📚</div>
-      <div class="nav-text">学习计划</div>
-      <div class="nav-badge" id="badge-study" style="display:none">0</div>
-    </div>
-    <div class="nav-item" data-page="fitness">
-      <div class="nav-icon">💪</div>
-      <div class="nav-text">健身计划</div>
-      <div class="nav-badge" id="badge-fitness" style="display:none">0</div>
-    </div>
-    <div class="nav-item" data-page="saving">
-      <div class="nav-icon">💰</div>
-      <div class="nav-text">攒钱计划</div>
-    </div>
-    <div class="nav-item" data-page="weight">
-      <div class="nav-icon">⚖️</div>
-      <div class="nav-text">每日体重打卡</div>
-    </div>
-    <div class="nav-item" data-page="kids">
-      <div class="nav-icon">👶</div>
-      <div class="nav-text">带孩子计划</div>
-      <div class="nav-badge" id="badge-kids" style="display:none">0</div>
-    </div>
+    <div class="nav-section">首页</div>
+    <div class="nav-item active" data-page="home"><div class="nav-icon">🏠</div><div class="nav-text">今日概览</div></div>
+    <div class="nav-item" data-page="pet"><div class="nav-icon">🐰</div><div class="nav-text">宠物中心</div></div>
+    <div class="nav-item" data-page="calendar"><div class="nav-icon">📅</div><div class="nav-text">打卡日历</div></div>
+    <div class="nav-section">宁妈养成计划</div>
+    <div class="nav-item" data-page="mom"><div class="nav-icon">💪</div><div class="nav-text">减脂计划</div></div>
+    <div class="nav-section">悠悠成长计划</div>
+    <div class="nav-item" data-page="hanzi"><div class="nav-icon">📝</div><div class="nav-text">识字专区</div></div>
+    <div class="nav-item" data-page="pinyin"><div class="nav-icon">🔊</div><div class="nav-text">拼音专区</div></div>
+    <div class="nav-item" data-page="english"><div class="nav-icon">🔤</div><div class="nav-text">英语启蒙</div></div>
+    <div class="nav-item" data-page="poem"><div class="nav-icon">📜</div><div class="nav-text">古诗专区</div></div>
+    <div class="nav-item" data-page="math"><div class="nav-icon">🔢</div><div class="nav-text">数学专区</div></div>
+    <div class="nav-item" data-page="schulte"><div class="nav-icon">🎯</div><div class="nav-text">专注力训练</div></div>
+    <div class="nav-item" data-page="science"><div class="nav-icon">🔬</div><div class="nav-text">科学科普</div></div>
+    <div class="nav-item" data-page="housework"><div class="nav-icon">🧹</div><div class="nav-text">家务劳动</div></div>
   </div>
-  <div class="sidebar-footer">
-    工作台 v1.1 · 数据本地保存
-  </div>
+  <div class="sidebar-footer">亲子管理工作台 v2.0</div>
 </div>
 
-<!-- 主内容 -->
-<div class="main" id="main">
+<div class="main" id="main"></div>
 
-  <!-- 首页 -->
-  <div class="page active" id="page-home">
-    <div class="welcome-card">
-      <h2 id="greeting">你好 👋</h2>
-      <p id="greetingSub">今天也要加油哦</p>
-      <div class="welcome-stats" id="welcomeStats"></div>
-    </div>
-
-    <!-- 猴子成长卡片 -->
-    <div class="monkey-card" id="monkeyCard">
-      <div class="monkey-stage" id="monkeyStage">幼崽</div>
-      <div class="monkey-days" id="monkeyDays">第 0 天</div>
-      <div class="monkey-svg-wrap alive" id="monkeyWrap"></div>
-      <div class="monkey-name" id="monkeyName">小猴叽</div>
-      <div class="monkey-tip" id="monkeyTip">快来签到陪我长大吧～</div>
-      <button class="checkin-btn" id="checkinBtn" onclick="checkin()">📖 签到学习</button>
-      <div class="streak-info">
-        <div class="streak-item">
-          <div class="streak-num" id="streakNum">0</div>
-          <div class="streak-label">连续签到</div>
-        </div>
-        <div class="streak-item">
-          <div class="streak-num" id="totalNum">0</div>
-          <div class="streak-label">累计签到</div>
-        </div>
-        <div class="streak-item">
-          <div class="streak-num" id="lifeNum">5</div>
-          <div class="streak-label">存活倒计时</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-title">计划概览</div>
-    <div class="overview-grid" id="overviewGrid"></div>
-  </div>
-
-  <!-- 学习计划 -->
-  <div class="page" id="page-study">
-    <div class="plan-header">
-      <div class="plan-header-icon" style="background:rgba(99,102,241,0.12)">📚</div>
-      <div class="plan-header-info">
-        <div class="plan-header-title">学习计划</div>
-        <div class="plan-header-sub">持续学习，保持成长</div>
-      </div>
-    </div>
-    <div class="progress-card">
-      <div class="progress-card-title">
-        <span>今日完成进度</span>
-        <span id="studyProgressText" style="color:var(--primary)">0/0</span>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label">完成率</div>
-        <div class="progress-track"><div class="progress-fill" id="studyProgressBar" style="background:var(--primary);width:0%"></div></div>
-        <div class="progress-num" id="studyProgressNum">0%</div>
-      </div>
-    </div>
-    <div class="add-section">
-      <div class="add-row">
-        <input type="text" class="add-input" id="studyInput" placeholder="添加学习任务，如：读书30分钟">
-        <button class="add-btn" onclick="addTask('study')">添加</button>
-      </div>
-    </div>
-    <div class="section-title">
-      <span>学习任务</span>
-      <span class="section-title-count" id="studyCount">0 项</span>
-    </div>
-    <div class="task-list" id="studyList"></div>
-  </div>
-
-  <!-- 健身计划 -->
-  <div class="page" id="page-fitness">
-    <div class="plan-header">
-      <div class="plan-header-icon" style="background:rgba(255,159,10,0.12)">💪</div>
-      <div class="plan-header-info">
-        <div class="plan-header-title">健身计划</div>
-        <div class="plan-header-sub">坚持运动，保持健康</div>
-      </div>
-    </div>
-    <div class="progress-card">
-      <div class="progress-card-title">
-        <span>本周打卡</span>
-        <span id="fitnessProgressText" style="color:var(--warning)">0/7 天</span>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label">完成率</div>
-        <div class="progress-track"><div class="progress-fill" id="fitnessProgressBar" style="background:var(--warning);width:0%"></div></div>
-        <div class="progress-num" id="fitnessProgressNum">0%</div>
-      </div>
-    </div>
-    <div class="add-section">
-      <div class="add-row">
-        <input type="text" class="add-input" id="fitnessInput" placeholder="添加健身任务，如：跑步3公里">
-        <button class="add-btn" onclick="addTask('fitness')">添加</button>
-      </div>
-    </div>
-    <div class="section-title">
-      <span>健身任务</span>
-      <span class="section-title-count" id="fitnessCount">0 项</span>
-    </div>
-    <div class="task-list" id="fitnessList"></div>
-  </div>
-
-  <!-- 攒钱计划 -->
-  <div class="page" id="page-saving">
-    <div class="plan-header">
-      <div class="plan-header-icon" style="background:rgba(52,199,89,0.12)">💰</div>
-      <div class="plan-header-info">
-        <div class="plan-header-title">攒钱计划</div>
-        <div class="plan-header-sub">积少成多，财富自由</div>
-      </div>
-    </div>
-    <div class="money-display">
-      <div class="money-label">已攒金额</div>
-      <div class="money-amount" id="moneyAmount">¥0.00</div>
-      <div class="money-target" id="moneyTarget">目标：¥10,000</div>
-      <div class="money-progress"><div class="money-progress-fill" id="moneyBar" style="width:0%"></div></div>
-    </div>
-    <div class="money-actions">
-      <button class="money-btn in" onclick="openMoneyModal('in')">📥 存入</button>
-      <button class="money-btn out" onclick="openMoneyModal('out')">📤 取出</button>
-      <button class="money-btn set" onclick="openMoneyModal('set')">🎯 设置目标</button>
-    </div>
-    <div class="section-title">
-      <span>收支记录</span>
-      <span class="section-title-count" id="moneyCount">0 笔</span>
-    </div>
-    <div class="task-list" id="moneyList"></div>
-  </div>
-
-  <!-- 每日体重打卡 -->
-  <div class="page" id="page-weight">
-    <div class="plan-header">
-      <div class="plan-header-icon" style="background:rgba(14,165,233,0.12)">⚖️</div>
-      <div class="plan-header-info">
-        <div class="plan-header-title">每日体重打卡</div>
-        <div class="plan-header-sub">记录变化，见证坚持</div>
-      </div>
-    </div>
-    <div class="weight-display">
-      <div class="weight-current">当前体重</div>
-      <div class="weight-amount"><span id="weightAmount">--</span><span class="weight-unit">kg</span></div>
-      <div class="weight-trend" id="weightTrend">还没有记录哦</div>
-      <div class="weight-progress"><div class="weight-progress-fill" id="weightBar" style="width:0%"></div></div>
-    </div>
-    <div class="add-section">
-      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">今日打卡（kg）</div>
-      <div class="weight-input-row">
-        <input type="number" class="weight-input" id="weightInput" placeholder="输入今天体重，如 65.5" step="0.1">
-        <button class="add-btn" onclick="addWeight()">打卡</button>
-      </div>
-    </div>
-    <div class="section-title">
-      <span>历史记录</span>
-      <span class="section-title-count" id="weightCount">0 条</span>
-    </div>
-    <div class="task-list" id="weightList"></div>
-  </div>
-
-  <!-- 带孩子计划 -->
-  <div class="page" id="page-kids">
-    <div class="plan-header">
-      <div class="plan-header-icon" style="background:rgba(255,59,48,0.12)">👶</div>
-      <div class="plan-header-info">
-        <div class="plan-header-title">带孩子计划</div>
-        <div class="plan-header-sub">陪伴成长，记录美好</div>
-      </div>
-    </div>
-    <div class="progress-card">
-      <div class="progress-card-title">
-        <span>今日完成进度</span>
-        <span id="kidsProgressText" style="color:var(--danger)">0/0</span>
-      </div>
-      <div class="progress-row">
-        <div class="progress-label">完成率</div>
-        <div class="progress-track"><div class="progress-fill" id="kidsProgressBar" style="background:var(--danger);width:0%"></div></div>
-        <div class="progress-num" id="kidsProgressNum">0%</div>
-      </div>
-    </div>
-    <div class="add-section">
-      <div class="add-row">
-        <input type="text" class="add-input" id="kidsInput" placeholder="添加带娃事项，如：陪读绘本20分钟">
-        <button class="add-btn" onclick="addTask('kids')">添加</button>
-      </div>
-    </div>
-    <div class="section-title">
-      <span>带娃事项</span>
-      <span class="section-title-count" id="kidsCount">0 项</span>
-    </div>
-    <div class="task-list" id="kidsList"></div>
-  </div>
-
-</div>
-
-<!-- 模态框 -->
-<div class="modal" id="modal">
-  <div class="modal-content">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="modalTitle">存入金额</div>
-    <input type="number" class="modal-input" id="modalInput" placeholder="请输入金额" step="0.01">
-    <div class="modal-actions">
-      <button class="modal-btn cancel" onclick="closeModal()">取消</button>
-      <button class="modal-btn confirm" onclick="confirmMoney()">确认</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
+<button class="speak-fab" id="speakFab" onclick="speakCurrentPage()">🔊</button>
 <div class="toast" id="toast"></div>
 
 <script>
-// ========== 数据层 ==========
-const STORE_KEY = 'workbench_data_v2';
-let state = {
-  study: [],
-  fitness: [],
-  kids: [],
-  money: { current: 0, target: 10000, records: [] },
-  weight: { records: [], goal: 0 },
-  monkey: {
-    streak: 0,        // 连续签到
-    total: 0,         // 累计签到
-    lastDate: '',     // 上次签到日期 YYYY-MM-DD
-    bornDate: '',     // 出生日期
-    dead: false,      // 是否死亡
-    deadDate: ''      // 死亡日期
-  }
-};
+const KEY='family_workbench_v1';
+let S={ points:0, pet:{name:'小兔叽',level:1,exp:0,feed:0,type:'rabbit'}, mom:{weight:57,target:50,records:[]}, daily:{} };
+function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const p=JSON.parse(r); S.points=p.points||0; S.pet=Object.assign({name:'小兔叽',level:1,exp:0,feed:0,type:'rabbit'},p.pet||{}); S.mom=Object.assign({weight:57,target:50,records:[]},p.mom||{}); S.daily=p.daily||{}; } }catch(e){} }
+function save(){ localStorage.setItem(KEY,JSON.stringify(S)); }
+function today(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function todayRec(){ const d=today(); if(!S.daily[d]) S.daily[d]={}; return S.daily[d]; }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      // 合并确保新字段存在
-      state = {
-        study: parsed.study || [],
-        fitness: parsed.fitness || [],
-        kids: parsed.kids || [],
-        money: Object.assign(state.money, parsed.money || {}),
-        weight: Object.assign(state.weight, parsed.weight || {}),
-        monkey: Object.assign(state.monkey, parsed.monkey || {})
-      };
-    }
-  } catch(e) {}
+// 语音
+let speaking=false, utter=null;
+function speak(text, opts){
+  if(!('speechSynthesis' in window)){ toast('浏览器不支持语音'); return; }
+  stopSpeak();
+  utter=new SpeechSynthesisUtterance(text);
+  utter.lang=opts&&opts.lang?opts.lang:'zh-CN';
+  utter.rate=opts&&opts.rate?opts.rate:0.9;
+  utter.pitch=opts&&opts.pitch?opts.pitch:1.1;
+  speaking=true;
+  document.getElementById('speakFab').classList.add('speaking');
+  utter.onend=()=>{ speaking=false; document.getElementById('speakFab').classList.remove('speaking'); };
+  utter.onerror=()=>{ speaking=false; document.getElementById('speakFab').classList.remove('speaking'); };
+  speechSynthesis.speak(utter);
 }
-function save() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+function stopSpeak(){ if(speaking){ speechSynthesis.cancel(); } speaking=false; document.getElementById('speakFab').classList.remove('speaking'); }
+function speakCurrentPage(){
+  if(speaking){ stopSpeak(); return; }
+  const texts={ home:'欢迎来到亲子管理工作台。今天也要和悠悠一起加油哦！', pet:'这是你的宠物中心，完成任务可以获得饲料喂养小宠物哦。', calendar:'这是打卡日历，记录你和悠悠每天的坚持。', mom:'宁妈养成计划，产后减脂，科学饮食，温和运动，一起变美！', hanzi:'识字专区，今天学习10个一年级生字，跟着语音读一读，写一写。', pinyin:'拼音专区，练习四声拼读，跟着语音大声读出来吧。', english:'英语启蒙，每天学几个新单词，跟读练习。', poem:'古诗专区，今天学一首古诗，听一听，背一背。', math:'数学专区，40道十以内加减法，开始答题吧！', schulte:'专注力训练，舒尔特方格，按顺序点击数字，锻炼专注力。', science:'科学科普，今天有个有趣的小实验，一起来做吧！', housework:'家务劳动，今天的小任务，跟着步骤一起来完成。' };
+  speak(texts[currentPage]||'点击任意内容旁边的喇叭按钮可以听语音讲解');
 }
 
-// ========== 米老鼠头像 SVG ==========
-function mickeyAvatarSVG() {
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <!-- 左耳 -->
-    <circle cx="24" cy="28" r="16" fill="#1a1a1a"/>
-    <!-- 右耳 -->
-    <circle cx="76" cy="28" r="16" fill="#1a1a1a"/>
-    <!-- 脸 -->
-    <ellipse cx="50" cy="58" rx="32" ry="30" fill="#1a1a1a"/>
-    <!-- 脸部浅色区 -->
-    <ellipse cx="50" cy="68" rx="22" ry="16" fill="#ffd9b3"/>
-    <!-- 眼睛白 -->
-    <ellipse cx="40" cy="52" rx="6" ry="8" fill="#fff"/>
-    <ellipse cx="60" cy="52" rx="6" ry="8" fill="#fff"/>
-    <!-- 眼珠 -->
-    <ellipse cx="41" cy="54" rx="3" ry="4" fill="#1a1a1a"/>
-    <ellipse cx="61" cy="54" rx="3" ry="4" fill="#1a1a1a"/>
-    <!-- 眼睛高光 -->
-    <circle cx="42" cy="52" r="1.2" fill="#fff"/>
-    <circle cx="62" cy="52" r="1.2" fill="#fff"/>
-    <!-- 鼻子 -->
-    <ellipse cx="50" cy="64" rx="4" ry="3" fill="#1a1a1a"/>
-    <!-- 嘴 -->
-    <path d="M 44 70 Q 50 76 56 70" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- 腮红 -->
-    <circle cx="34" cy="64" r="3" fill="#ff9e9e" opacity="0.6"/>
-    <circle cx="66" cy="64" r="3" fill="#ff9e9e" opacity="0.6"/>
+// 积分
+function addPoints(n, reason){
+  S.points+=n; save(); updatePointsPill();
+  const pop=document.createElement('div'); pop.className='points-pop'; pop.textContent=`+${n}`; document.body.appendChild(pop); setTimeout(()=>pop.remove(),1200);
+  if(reason) toast(`+${n}积分 · ${reason}`);
+}
+function addFeed(n){ S.pet.feed+=n; save(); }
+function feedPet(){
+  if(S.pet.feed<=0){ toast('没有饲料了，完成任务获取饲料吧'); return; }
+  S.pet.feed-=1; S.pet.exp+=20;
+  while(S.pet.exp>=S.pet.level*100){ S.pet.exp-=S.pet.level*100; S.pet.level+=1; toast(`🎉 ${S.pet.name} 升级到 Lv.${S.pet.level}！`); }
+  save(); renderPage(); speak(`${S.pet.name}吃饱啦，成长值增加！`);
+}
+function exchangeFeed(){
+  if(S.points<50){ toast('积分不足50'); return; }
+  S.points-=50; S.pet.feed+=1; save(); updatePointsPill(); renderPage(); toast('兑换成功！+1饲料');
+}
+
+// 宠物SVG
+function petSVG(){
+  const lvl=S.pet.level, size=0.7+Math.min(lvl,10)*0.06;
+  const colors=['#fbcfe8','#f9a8d4','#f472b6','#ec4899','#db2777'];
+  const c=colors[Math.min(Math.floor(lvl/3),colors.length-1)];
+  return `<svg viewBox="0 0 120 130" width="${110*size}" height="${120*size}">
+    <ellipse cx="40" cy="28" rx="10" ry="22" fill="${c}" transform="rotate(-15 40 28)"/>
+    <ellipse cx="80" cy="28" rx="10" ry="22" fill="${c}" transform="rotate(15 80 28)"/>
+    <ellipse cx="40" cy="30" rx="5" ry="14" fill="#fce7f3" transform="rotate(-15 40 30)"/>
+    <ellipse cx="80" cy="30" rx="5" ry="14" fill="#fce7f3" transform="rotate(15 80 30)"/>
+    <ellipse cx="60" cy="95" rx="28" ry="22" fill="${c}"/>
+    <ellipse cx="60" cy="100" rx="18" ry="14" fill="#fce7f3"/>
+    <circle cx="60" cy="55" r="30" fill="${c}"/>
+    <circle cx="50" cy="52" r="5" fill="#1f2937"/>
+    <circle cx="70" cy="52" r="5" fill="#1f2937"/>
+    <circle cx="51.5" cy="50" r="1.8" fill="#fff"/>
+    <circle cx="71.5" cy="50" r="1.8" fill="#fff"/>
+    <ellipse cx="60" cy="62" rx="3" ry="2" fill="#ec4899"/>
+    <path d="M 54 68 Q 60 73 66 68" stroke="#1f2937" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="64" r="3.5" fill="#fb7185" opacity="0.5"/>
+    <circle cx="76" cy="64" r="3.5" fill="#fb7185" opacity="0.5"/>
+    <ellipse cx="48" cy="118" rx="8" ry="5" fill="${c}"/>
+    <ellipse cx="72" cy="118" rx="8" ry="5" fill="${c}"/>
+    ${lvl>=5?'<path d="M 45 18 L 52 8 L 58 18 L 66 8 L 72 18 L 75 24 L 42 24 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><circle cx="58" cy="13" r="2" fill="#ef4444"/>':''}
   </svg>`;
 }
 
-// ========== 猴子 SVG（按成长阶段） ==========
-// size: 缩放比例 0.5 ~ 1.4
-// stage: 'baby' | 'child' | 'teen' | 'adult'
-// dead: 是否死亡
-function monkeySVG(size, stage, dead) {
-  const w = 120, h = 140;
-  // 颜色随阶段变化
-  const fur = dead ? '#9ca3af' : (stage === 'baby' ? '#c9a063' : stage === 'child' ? '#a87a45' : stage === 'teen' ? '#8b6239' : '#6b4423');
-  const skin = dead ? '#d1d5db' : '#f4c896';
-  const eyeColor = dead ? '#9ca3af' : '#1a1a1a';
-  const cheek = dead ? 'rgba(156,163,175,0.4)' : 'rgba(255,140,140,0.6)';
+// 内容生成（每日种子）
+function seedRand(seed){ let s=0; for(let i=0;i<seed.length;i++) s=(s*31+seed.charCodeAt(i))&0x7fffffff; return ()=>{ s=(s*1103515245+12345)&0x7fffffff; return s/0x7fffffff; }; }
 
-  // 表情：死亡用 X 眼，开心用圆眼
-  const leftEye = dead
-    ? `<path d="M 48 60 L 54 66 M 54 60 L 48 66" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round"/>`
-    : `<circle cx="51" cy="63" r="4" fill="${eyeColor}"/><circle cx="52.5" cy="61.5" r="1.3" fill="#fff"/>`;
-  const rightEye = dead
-    ? `<path d="M 66 60 L 72 66 M 72 60 L 66 66" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round"/>`
-    : `<circle cx="69" cy="63" r="4" fill="${eyeColor}"/><circle cx="70.5" cy="61.5" r="1.3" fill="#fff"/>`;
-  const mouth = dead
-    ? `<path d="M 56 82 Q 60 78 64 82" stroke="${eyeColor}" stroke-width="2" fill="none" stroke-linecap="round"/>`
-    : `<path d="M 54 80 Q 60 86 66 80" stroke="${eyeColor}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+const HANZI_BANK=['一','二','三','四','五','六','七','八','九','十','人','口','手','目','耳','头','足','田','禾','火','日','月','水','山','石','土','云','风','雨','花','鸟','虫','鱼','马','牛','羊','大','小','多','少','上','下','左','右','前','后','东','西','南','北','天','地','个','不','了','子','是','我','你','他','她','们','好','有','没','来','去','说','看','听','想','做','把','给','到','从','向','在','里','外','中','间','半','本','条','只','片','红','黄','绿','白','黑','长','短','高','低','远','近','早','晚','春','夏','秋','冬','冷','热','开','关','走','跑','飞','坐','立','回','会','能','要','让','用','生','学','校','家','爸','妈','哥','姐','弟','妹'];
+const HANZI_INFO={'一':['yī','一声','一起','第一'],'二':['èr','四声','二月','第二'],'三':['sān','一声','三个','第三'],'四':['sì','四声','四个','第四'],'五':['wǔ','三声','五个','第五'],'六':['liù','四声','六个','第六'],'七':['qī','一声','七个','第七'],'八':['bā','一声','八个','第八'],'九':['jiǔ','三声','九个','第九'],'十':['shí','二声','十个','第十'],'人':['rén','二声','人口','人们'],'口':['kǒu','三声','口水','门口'],'手':['shǒu','三声','手机','双手'],'目':['mù','四声','目光','目录'],'耳':['ěr','三声','耳朵','耳机'],'头':['tóu','二声','头发','头上'],'足':['zú','二声','足球','满足'],'田':['tián','二声','田地','田野'],'禾':['hé','二声','禾苗','禾谷'],'火':['huǒ','三声','火车','火焰'],'日':['rì','四声','日出','生日'],'月':['yuè','四声','月亮','月份'],'水':['shuǐ','三声','水果','喝水'],'山':['shān','一声','山水','高山'],'石':['shí','二声','石头','石子'],'土':['tǔ','三声','土地','泥土'],'云':['yún','二声','白云','云朵'],'风':['fēng','一声','大风','风光'],'雨':['yǔ','三声','下雨','雨水'],'花':['huā','一声','花朵','开花'],'鸟':['niǎo','三声','小鸟','飞鸟'],'虫':['chóng','二声','虫子','昆虫'],'鱼':['yú','二声','小鱼','钓鱼'],'马':['mǎ','三声','小马','马上'],'牛':['niú','二声','牛奶','小牛'],'羊':['yáng','二声','小羊','山羊'],'大':['dà','四声','大人','大小'],'小':['xiǎo','三声','小孩','大小'],'多':['duō','一声','多少','很多'],'少':['shǎo','三声','少数','多少'],'上':['shàng','四声','上面','上来'],'下':['xià','四声','下面','下去'],'左':['zuǒ','三声','左边','左右'],'右':['yòu','四声','右边','左右'],'前':['qián','二声','前面','从前'],'后':['hòu','四声','后面','以后'],'东':['dōng','一声','东方','东西'],'西':['xī','一声','西方','东西'],'南':['nán','二声','南方','东南'],'北':['běi','三声','北方','东北'],'天':['tiān','一声','天空','白天'],'地':['dì','四声','地方','地上'],'个':['gè','四声','一个','个人']};
+function getTodayHanzi(){ const r=seedRand('hanzi'+today()); const b=[...HANZI_BANK]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b.slice(0,10).map(c=>{ const info=HANZI_INFO[c]||['?','?','组词','词组']; return {char:c,pinyin:info[0],tone:info[1],word:info[2],word2:info[3]}; }); }
 
-  // 成长道具：成年加个小皇冠或香蕉
-  let accessory = '';
-  if (!dead) {
-    if (stage === 'teen') {
-      // 香蕉
-      accessory = `<path d="M 88 40 Q 96 36 94 48 Q 92 54 86 52 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1"/>`;
-    } else if (stage === 'adult') {
-      // 小皇冠
-      accessory = `<path d="M 40 22 L 46 14 L 52 22 L 60 12 L 68 22 L 74 14 L 80 22 L 80 28 L 40 28 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><circle cx="60" cy="16" r="2" fill="#ef4444"/>`;
-    }
-  }
+const PINYIN_BANK=[{p:'bā',w:'八'},{p:'pó',w:'婆'},{p:'mǎ',w:'马'},{p:'fú',w:'福'},{p:'dī',w:'低'},{p:'tù',w:'兔'},{p:'nǚ',w:'女'},{p:'lǜ',w:'绿'},{p:'gē',w:'哥'},{p:'kè',w:'课'},{p:'hē',w:'喝'},{p:'jī',w:'鸡'},{p:'qì',w:'气'},{p:'xī',w:'西'},{p:'zhī',w:'枝'},{p:'chá',w:'茶'},{p:'shē',w:'蛇'},{p:'rè',w:'热'},{p:'zǐ',w:'子'},{p:'cū',w:'粗'},{p:'sè',w:'色'},{p:'yā',w:'鸭'},{p:'wū',w:'屋'},{p:'bō',w:'波'},{p:'pèi',w:'配'},{p:'mù',w:'木'},{p:'fá',w:'乏'},{p:'dū',w:'都'},{p:'tú',w:'图'},{p:'nǎ',w:'哪'},{p:'lā',w:'拉'},{p:'gǔ',w:'谷'},{p:'kū',w:'哭'},{p:'hǔ',w:'虎'},{p:'jiā',w:'家'},{p:'qiǎ',w:'卡'},{p:'xǔ',w:'许'},{p:'zhuō',w:'捉'},{p:'chuáng',w:'床'},{p:'shuǐ',w:'水'},{p:'ruò',w:'弱'},{p:'zuò',w:'坐'},{p:'cāi',w:'猜'},{p:'sōng',w:'松'},{p:'yè',w:'夜'},{p:'wàng',w:'忘'},{p:'bái',w:'白'},{p:'péi',w:'陪'},{p:'mián',w:'棉'},{p:'fàn',w:'饭'}];
+function getTodayPinyin(){ const r=seedRand('pinyin'+today()); const b=[...PINYIN_BANK]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b.slice(0,10); }
 
-  // 死亡时加光环
-  const halo = dead ? `<ellipse cx="60" cy="20" rx="22" ry="6" fill="none" stroke="#e5e7eb" stroke-width="2.5" opacity="0.8"/>` : '';
+const ENGLISH_BANK=[{en:'apple',cn:'苹果'},{en:'banana',cn:'香蕉'},{en:'cat',cn:'猫'},{en:'dog',cn:'狗'},{en:'egg',cn:'鸡蛋'},{en:'fish',cn:'鱼'},{en:'green',cn:'绿色'},{en:'happy',cn:'开心'},{en:'ice',cn:'冰'},{en:'juice',cn:'果汁'},{en:'kite',cn:'风筝'},{en:'love',cn:'爱'},{en:'milk',cn:'牛奶'},{en:'nose',cn:'鼻子'},{en:'orange',cn:'橙子'},{en:'pig',cn:'猪'},{en:'queen',cn:'女王'},{en:'red',cn:'红色'},{en:'sun',cn:'太阳'},{en:'tree',cn:'树'},{en:'umbrella',cn:'雨伞'},{en:'water',cn:'水'},{en:'box',cn:'盒子'},{en:'yellow',cn:'黄色'},{en:'zoo',cn:'动物园'},{en:'book',cn:'书'},{en:'mom',cn:'妈妈'},{en:'dad',cn:'爸爸'},{en:'hello',cn:'你好'},{en:'bye',cn:'再见'},{en:'eat',cn:'吃'},{en:'run',cn:'跑'}];
+function getTodayEnglish(){ const r=seedRand('en'+today()); const b=[...ENGLISH_BANK]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b.slice(0,5); }
 
-  return `<svg viewBox="0 0 120 140" width="${w * size}" height="${h * size}" xmlns="http://www.w3.org/2000/svg">
-    ${halo}
-    <!-- 尾巴 -->
-    <path d="M 95 100 Q 110 95 108 80 Q 106 70 100 75" stroke="${fur}" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <!-- 身体 -->
-    <ellipse cx="60" cy="105" rx="26" ry="22" fill="${fur}"/>
-    <!-- 肚皮 -->
-    <ellipse cx="60" cy="110" rx="16" ry="14" fill="${skin}"/>
-    <!-- 左臂 -->
-    <ellipse cx="36" cy="100" rx="8" ry="14" fill="${fur}" transform="rotate(-15 36 100)"/>
-    <!-- 右臂 -->
-    <ellipse cx="84" cy="100" rx="8" ry="14" fill="${fur}" transform="rotate(15 84 100)"/>
-    <!-- 左脚 -->
-    <ellipse cx="46" cy="128" rx="9" ry="6" fill="${fur}"/>
-    <!-- 右脚 -->
-    <ellipse cx="74" cy="128" rx="9" ry="6" fill="${fur}"/>
-    <!-- 头 -->
-    <circle cx="60" cy="55" r="30" fill="${fur}"/>
-    <!-- 脸 -->
-    <ellipse cx="60" cy="62" rx="22" ry="20" fill="${skin}"/>
-    <!-- 耳朵 -->
-    <circle cx="32" cy="48" r="9" fill="${fur}"/>
-    <circle cx="88" cy="48" r="9" fill="${fur}"/>
-    <circle cx="32" cy="48" r="5" fill="${skin}"/>
-    <circle cx="88" cy="48" r="5" fill="${skin}"/>
-    <!-- 腮红 -->
-    <circle cx="44" cy="68" r="4" fill="${cheek}"/>
-    <circle cx="76" cy="68" r="4" fill="${cheek}"/>
-    <!-- 眉毛 -->
-    <path d="M 45 55 Q 51 52 57 55" stroke="${fur}" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M 63 55 Q 69 52 75 55" stroke="${fur}" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- 眼睛 -->
-    ${leftEye}
-    ${rightEye}
-    <!-- 鼻孔 -->
-    <ellipse cx="57" cy="74" rx="1.2" ry="1.8" fill="${eyeColor}"/>
-    <ellipse cx="63" cy="74" rx="1.2" ry="1.8" fill="${eyeColor}"/>
-    <!-- 嘴 -->
-    ${mouth}
-    ${accessory}
-  </svg>`;
-}
+const POEM_BANK=[{title:'咏鹅',author:'骆宾王',text:'鹅，鹅，鹅，曲项向天歌。白毛浮绿水，红掌拨清波。',mean:'大白鹅啊，弯曲着脖子对着天空唱歌。洁白的羽毛浮在绿水上，红色的脚掌拨动着清澈的水波。'},{title:'春晓',author:'孟浩然',text:'春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。',mean:'春天的夜晚睡得香甜不知不觉天就亮了，醒来听到到处都是鸟叫声。想起昨夜的风雨声，不知吹落了多少花儿。'},{title:'静夜思',author:'李白',text:'床前明月光，疑是地上霜。举头望明月，低头思故乡。',mean:'床前洒满明亮的月光，像是地上结了一层白霜。抬起头望着明月，低下头思念远方的故乡。'},{title:'悯农',author:'李绅',text:'锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。',mean:'农民在正午烈日下锄禾，汗水滴落在禾苗下的泥土里。谁知道盘中的饭食，每一粒都是农民辛苦劳动得来的。'},{title:'画',author:'王维',text:'远看山有色，近听水无声。春去花还在，人来鸟不惊。',mean:'远远看去山有颜色，走近听水却没有声音。春天过去了花还在，人走过来鸟也不害怕。'},{title:'草',author:'白居易',text:'离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。',mean:'原野上的草长得很茂盛，每年都会枯萎和繁荣。野火也烧不完它，春风一吹又长出来了。'},{title:'登鹳雀楼',author:'王之涣',text:'白日依山尽，黄河入海流。欲穷千里目，更上一层楼。',mean:'太阳依着山落下去了，黄河流向大海。想要看到更远的风景，就要再爬高一层楼。'},{title:'寻隐者不遇',author:'贾岛',text:'松下问童子，言师采药去。只在此山中，云深不知处。',mean:'在松树下问小童，他说师傅去采药了。只知道在这座山里，但云雾很深不知道在哪里。'}];
+function getTodayPoem(){ const r=seedRand('poem'+today()); return POEM_BANK[Math.floor(r()*POEM_BANK.length)]; }
 
-// ========== 猴子成长逻辑 ==========
-function todayStr() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function daysBetween(d1, d2) {
-  const a = new Date(d1), b = new Date(d2);
-  return Math.floor((b - a) / 86400000);
-}
+function getTodayMath(){ const r=seedRand('math'+today()); const probs=[]; for(let i=0;i<40;i++){ const isAdd=r()>0.5; let a,b,ans; if(isAdd){ a=Math.floor(r()*10)+1; b=Math.floor(r()*(10-a))+1; ans=a+b; probs.push({q:`${a} + ${b} = ?`,a:ans}); } else { a=Math.floor(r()*9)+2; b=Math.floor(r()*(a-1))+1; ans=a-b; probs.push({q:`${a} - ${b} = ?`,a:ans}); } } return probs; }
 
-// 根据累计签到决定阶段和大小
-function getMonkeyStage() {
-  const t = state.monkey.total;
-  if (t < 3) return { stage: 'baby', size: 0.5, name: '幼崽', label: '幼崽' };
-  if (t < 7) return { stage: 'child', size: 0.7, name: '小猴', label: '小猴' };
-  if (t < 15) return { stage: 'teen', size: 0.9, name: '少年猴', label: '少年' };
-  if (t < 30) return { stage: 'adult', size: 1.05, name: '成年猴', label: '成年' };
-  return { stage: 'adult', size: 1.25, name: '猴大王', label: '大王' };
-}
+function getSchulteSet(idx){ const r=seedRand('schulte'+today()+idx); const nums=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]; for(let i=nums.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [nums[i],nums[j]]=[nums[j],nums[i]]; } return nums; }
 
-// 检查死亡 / 逾期逻辑（打开时调用）
-function checkMonkeyStatus() {
-  const m = state.monkey;
-  if (m.dead) {
-    // 死亡超过 3 天可复活（重新领养）
-    return;
-  }
-  if (!m.lastDate) return; // 还没开始签到，不计时
-  const gap = daysBetween(m.lastDate, todayStr());
-  if (gap > 5) {
-    m.dead = true;
-    m.deadDate = todayStr();
-    m.streak = 0;
-    save();
-  }
-}
+const SCIENCE_BANK=[{title:'为什么彩虹有七种颜色？',content:'阳光看起来是白色的，其实是由红、橙、黄、绿、蓝、靛、紫七种颜色组成的。下雨后空气中有很多小水珠，阳光穿过水珠时会被分成七种颜色，就形成了彩虹。',exp:'实验：拿一个装满水的透明杯子，放在阳光下，白纸放在杯子后面，可以看到彩虹的颜色！'},{title:'为什么冰会化成水？',content:'冰是固态的水，当温度升高到0度以上时，冰里的水分子开始活动加快，就会从固体变成液体，化成水。',exp:'实验：把一块冰放在碗里，观察它慢慢变成水的过程，摸一摸碗是不是凉凉的？'},{title:'为什么树叶是绿色的？',content:'树叶里有一种叫叶绿素的东西，它喜欢吸收红光和蓝光，反射绿光，所以我们看到的树叶是绿色的。',exp:'实验：找一片绿叶，用手遮住阳光看，再让阳光透过叶子看，颜色有什么不同？'},{title:'为什么气球会飞？',content:'气球里充了比空气轻的气体（比如氦气），它受到的浮力比自己的重量大，就会往上飞。但普通吹的气球里是空气，不会飞。',exp:'实验：吹一个气球松手，看看它是飞起来还是掉地上？想一想为什么。'},{title:'为什么会有白天和黑夜？',content:'地球像一个陀螺一样不停转动，面对太阳的一面是白天，背对太阳的一面就是黑夜。地球转一圈大约24小时，就是一天。',exp:'实验：拿手电筒照着皮球，慢慢转动皮球，观察哪边亮哪边暗。'},{title:'为什么海水是咸的？',content:'海水里溶解了很多盐分。雨水冲刷陆地上的岩石，把盐带到海里，水分蒸发但盐留下来，慢慢海水就变咸了。',exp:'实验：在一杯水里放点盐，搅拌后尝一尝（少量），盐去哪了？水变咸了对吧！'},{title:'为什么打雷有声音？',content:'闪电把空气瞬间加热到很高温度，空气快速膨胀产生振动，就形成了雷声。光跑得快声音跑得慢，所以先看到闪电后听到雷声。',exp:'实验：双手用力拍一下，感受空气的振动——这就是声音的来源！'},{title:'为什么磁铁能吸铁？',content:'磁铁周围有看不见的磁场，铁里有小磁铁（磁畴），在磁场作用下会整齐排列，就被吸住了。',exp:'实验：拿一块磁铁，试试能吸住钥匙、回形针、硬币哪些东西？'}];
+function getTodayScience(){ const r=seedRand('sci'+today()); return SCIENCE_BANK[Math.floor(r()*SCIENCE_BANK.length)]; }
 
-// 存活倒计时：距上次签到过了几天，剩余 = 5 - gap
-function lifeCountdown() {
-  const m = state.monkey;
-  if (m.dead) return 0;
-  if (!m.lastDate) return 5; // 未开始签到，给5天宽限
-  const gap = daysBetween(m.lastDate, todayStr());
-  return Math.max(0, 5 - gap);
-}
+const HOUSEWORK_BANK=[{title:'整理玩具',steps:['1. 把散落的玩具全部找到','2. 按类别分一分：积木、娃娃、车','3. 放回对应的玩具箱','4. 检查地面有没有遗漏'],level:'简单 ⭐'},{title:'帮摆碗筷',steps:['1. 数一数家里今天几个人吃饭','2. 拿对应数量的碗','3. 每个碗旁边放一双筷子','4. 请爸爸妈妈检查'],level:'简单 ⭐'},{title:'擦小桌子',steps:['1. 把桌上的东西先收好','2. 拧干湿抹布','3. 从桌子一头擦到另一头','4. 检查有没有擦干净'],level:'简单 ⭐'},{title:'叠小衣服',steps:['1. 把衣服平铺在床上','2. 两个袖子往中间折','3. 从下往上对折','4. 整齐放好'],level:'中等 ⭐⭐'},{title:'给植物浇水',steps:['1. 拿小水壶装适量水','2. 轻轻浇在植物根部','3. 不要浇太多','4. 把水壶放回原位'],level:'简单 ⭐'},{title:'分类垃圾',steps:['1. 看一看垃圾是什么材质','2. 能回收的放可回收桶','3. 厨余放厨余桶','4. 其他放其他桶'],level:'中等 ⭐⭐'},{title:'整理绘本',steps:['1. 把书一本本找出来','2. 按大小排一排','3. 大的放下面小的放上面','4. 整齐放进书架'],level:'简单 ⭐'},{title:'铺自己的小床',steps:['1. 把被子摊开','2. 对折一下再对折','3. 放到床头整齐','4. 把枕头摆正'],level:'中等 ⭐⭐'}];
+function getTodayHousework(){ const r=seedRand('hw'+today()); return HOUSEWORK_BANK[Math.floor(r()*HOUSEWORK_BANK.length)]; }
 
-function todayChecked() {
-  return state.monkey.lastDate === todayStr();
-}
+function getMomDiet(){ const r=seedRand('momdiet'+today()); const breakfasts=['小米南瓜粥+水煮蛋1个+蒸山药','红枣小米粥+鸡蛋羹+全麦面包1片','紫薯1个+无糖豆浆1杯+水煮蛋1个','燕麦牛奶+水煮蛋1个+小份西兰花','玉米1根+鸡蛋羹+核桃2个']; const lunches=['清蒸鱼+糙米饭半碗+蒜蓉菠菜','番茄豆腐汤+蒸鸡胸肉+杂粮饭','虾仁蒸蛋+清炒时蔬+小米饭','瘦牛肉炖萝卜+糙米饭+凉拌黄瓜','清蒸鲈鱼+西兰花+杂粮粥']; const dinners=['冬瓜海带汤+蒸蛋羹','紫菜蛋花汤+清炒丝瓜','番茄豆腐汤+蒸南瓜','莲藕排骨汤（撇油）+凉拌芹菜','银耳莲子羹+水煮虾3只']; const exercises=[{name:'腹式呼吸',desc:'平躺屈膝，手放腹部，鼻子吸气肚子鼓起，嘴巴呼气肚子收紧，做10次',min:5},{name:'凯格尔运动',desc:'收缩盆底肌（像憋尿感觉），保持5秒放松5秒，重复10次',min:5},{name:'产后瑜伽-猫牛式',desc:'四点跪姿，吸气抬头塌腰，呼气低头拱背，缓慢做8次',min:8},{name:'散步',desc:'平地慢走，感受呼吸，不要劳累，微微出汗即可',min:20},{name:'腿部伸展',desc:'平躺，单腿缓慢抬高90度再放下，左右各10次',min:6},{name:'骨盆倾斜',desc:'平躺屈膝，收紧腹部让腰部贴床，保持3秒放松，做10次',min:5}]; return { breakfast:breakfasts[Math.floor(r()*breakfasts.length)], lunch:lunchs[Math.floor(r()*lunchs.length)], dinner:dinners[Math.floor(r()*dinners.length)], exercise:exercises[Math.floor(r()*exercises.length)] }; }
 
-function checkin() {
-  const m = state.monkey;
-  if (m.dead) {
-    // 复活：重新领养
-    m.dead = false;
-    m.deadDate = '';
-    m.streak = 1;
-    m.total = m.total + 1;
-    m.lastDate = todayStr();
-    if (!m.bornDate) m.bornDate = todayStr();
-    save();
-    renderMonkey();
-    renderHome();
-    toast('🎉 小猴叽复活啦！好好照顾它哦');
-    return;
-  }
-  if (todayChecked()) {
-    toast('今天已经签到过啦～明天再来');
-    return;
-  }
-  // 计算连续
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
-  if (m.lastDate === yStr) {
-    m.streak += 1;
-  } else {
-    m.streak = 1;
-  }
-  m.total += 1;
-  m.lastDate = todayStr();
-  if (!m.bornDate) m.bornDate = todayStr();
-  save();
-  renderMonkey();
-  renderHome();
+// 页面
+let currentPage='home';
+const PAGES={home:'今日概览',pet:'宠物中心',calendar:'打卡日历',mom:'宁妈减脂计划',hanzi:'识字专区',pinyin:'拼音专区',english:'英语启蒙',poem:'古诗专区',math:'数学专区',schulte:'专注力训练',science:'科学科普',housework:'家务劳动'};
+function switchPage(p){ currentPage=p; document.getElementById('headerTitle').textContent=PAGES[p]; document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===p)); closeSidebar(); document.getElementById('main').scrollTop=0; renderPage(); }
+function renderPage(){ const main=document.getElementById('main'); main.innerHTML=''; if(RENDERS[currentPage]) main.innerHTML=RENDERS[currentPage](); }
+const RENDERS={};
 
-  const { stage, name } = getMonkeyStage();
-  const msgs = {
-    baby: '小猴叽吃饱啦，长大了一点点～',
-    child: '小猴叽活蹦乱跳，越来越壮啦！',
-    teen: '少年猴精力充沛，还能继续长！',
-    adult: '猴大王神采奕奕，威风凛凛！'
-  };
-  toast(msgs[stage] || '签到成功！');
-}
+RENDERS.home=()=>{
+  const rec=todayRec(); let doneCount=0,totalCount=0;
+  ['hanzi','pinyin','english','poem','math','schulte','science','housework'].forEach(k=>{ totalCount++; if(rec[k]&&rec[k].done) doneCount++; });
+  totalCount+=3; if(rec.momDiet) doneCount++; if(rec.momExercise) doneCount++; if(rec.momWeight) doneCount++;
+  return `<div class="welcome"><h2>亲子管理工作台 👋</h2><p>每日0点自动更新 · 一起成长，一起变好</p><div class="stats-row"><div class="stat-box"><div class="stat-box-num">${S.points}</div><div class="stat-box-label">总积分</div></div><div class="stat-box"><div class="stat-box-num">${doneCount}/${totalCount}</div><div class="stat-box-label">今日完成</div></div><div class="stat-box"><div class="stat-box-num">Lv.${S.pet.level}</div><div class="stat-box-label">宠物等级</div></div></div></div>
+  <div class="pet-card"><div style="position:absolute;top:12px;left:14px;font-size:11px;background:rgba(0,0,0,0.2);color:#fff;padding:3px 10px;border-radius:10px;font-weight:600">Lv.${S.pet.level}</div><div style="position:absolute;top:12px;right:14px;font-size:11px;background:rgba(0,0,0,0.2);color:#fff;padding:3px 10px;border-radius:10px;font-weight:600">🥕×${S.pet.feed}</div><div class="pet-svg-wrap">${petSVG()}</div><div class="pet-name">${S.pet.name}</div><div class="pet-level">成长值 ${S.pet.exp}/${S.pet.level*100}</div><div class="pet-progress"><div class="pet-progress-fill" style="width:${S.pet.exp/(S.pet.level*100)*100}%"></div></div><div class="pet-actions"><button class="pet-btn feed" onclick="feedPet()">🥕 喂养</button><button class="pet-btn" onclick="switchPage('pet')">📈 详情</button></div></div>
+  <div class="card"><div class="card-title"><span class="card-title-icon">💪 宁妈养成计划</span><span style="font-size:12px;color:var(--text2)">${S.mom.weight}kg→${S.mom.target}kg</span></div><div class="module-grid"><div class="module-card" onclick="switchPage('mom')"><div class="module-icon" style="background:rgba(236,72,153,0.12)">🥗</div><div class="module-title">减脂计划</div><div class="module-sub">饮食+运动+体重</div></div></div></div>
+  <div class="card"><div class="card-title"><span class="card-title-icon">🌟 悠悠成长计划</span></div><div class="module-grid">${moduleCard('hanzi','识字专区','10个生字','📝','rgba(59,130,246,0.12)','var(--blue)')}${moduleCard('pinyin','拼音专区','四声拼读','🔊','rgba(168,85,247,0.12)','var(--purple)')}${moduleCard('english','英语启蒙','每日单词','🔤','rgba(34,197,94,0.12)','var(--green)')}${moduleCard('poem','古诗专区','每日一首','📜','rgba(249,115,22,0.12)','var(--orange)')}${moduleCard('math','数学专区','40道题','🔢','rgba(20,184,166,0.12)','var(--teal)')}${moduleCard('schulte','专注力训练','舒尔特方格','🎯','rgba(236,72,153,0.12)','var(--pink)')}${moduleCard('science','科学科普','小实验','🔬','rgba(59,130,246,0.12)','var(--blue)')}${moduleCard('housework','家务劳动','今日任务','🧹','rgba(249,115,22,0.12)','var(--orange)')}</div></div>`;
+};
+function moduleCard(page,title,sub,icon,bg,color){ const rec=todayRec(); const done=rec[page]&&rec[page].done; return `<div class="module-card" onclick="switchPage('${page}')"><div class="module-icon" style="background:${bg};color:${color}">${icon}</div><div class="module-title">${title}</div><div class="module-sub">${sub}</div>${done?'<div class="module-done" style="background:rgba(34,197,94,0.15);color:var(--green)">✓</div>':''}</div>`; }
 
-function renderMonkey() {
-  checkMonkeyStatus();
-  const m = state.monkey;
-  const card = document.getElementById('monkeyCard');
-  const wrap = document.getElementById('monkeyWrap');
-  const btn = document.getElementById('checkinBtn');
-  const stageEl = document.getElementById('monkeyStage');
-  const daysEl = document.getElementById('monkeyDays');
-  const nameEl = document.getElementById('monkeyName');
-  const tipEl = document.getElementById('monkeyTip');
+RENDERS.pet=()=>{ const need=S.pet.level*100; return `<div class="pet-card"><div style="position:absolute;top:12px;left:14px;font-size:11px;background:rgba(0,0,0,0.2);color:#fff;padding:3px 10px;border-radius:10px;font-weight:600">Lv.${S.pet.level}</div><div style="position:absolute;top:12px;right:14px;font-size:11px;background:rgba(0,0,0,0.2);color:#fff;padding:3px 10px;border-radius:10px;font-weight:600">🥕×${S.pet.feed}</div><div class="pet-svg-wrap">${petSVG()}</div><div class="pet-name">${S.pet.name}</div><div class="pet-level">成长值 ${S.pet.exp}/${need}</div><div class="pet-progress"><div class="pet-progress-fill" style="width:${S.pet.exp/need*100}%"></div></div><div class="pet-actions"><button class="pet-btn feed" onclick="feedPet()">🥕 喂养 (消耗1饲料+20经验)</button></div></div><div class="card"><div class="card-title">🐾 宠物状态</div><div class="progress-row"><div class="progress-label">等级</div><div class="progress-track"><div class="progress-fill" style="background:var(--pink);width:${Math.min(S.pet.level/10*100,100)}%"></div></div><div class="progress-num">Lv.${S.pet.level}</div></div><div class="progress-row"><div class="progress-label">成长值</div><div class="progress-track"><div class="progress-fill" style="background:var(--orange);width:${S.pet.exp/need*100}%"></div></div><div class="progress-num">${S.pet.exp}/${need}</div></div><div class="progress-row"><div class="progress-label">饲料库存</div><div class="progress-track"><div class="progress-fill" style="background:var(--green);width:${Math.min(S.pet.feed/20*100,100)}%"></div></div><div class="progress-num">${S.pet.feed}</div></div></div><div class="card"><div class="card-title">💡 获取饲料</div><p style="font-size:13px;color:var(--text2);line-height:1.8">📝 识字打卡 → +5积分 +1饲料<br>🔊 拼音练习 → +5积分 +1饲料<br>🔤 英语跟读 → +5积分 +1饲料<br>📜 古诗背诵 → +8积分 +1饲料<br>🔢 数学答题 → +10积分 +2饲料<br>🎯 专注力训练 → +8积分 +1饲料<br>🔬 科学科普 → +5积分 +1饲料<br>🧹 家务劳动 → +5积分 +1饲料<br>💪 妈妈减脂打卡 → +8积分 +1饲料</p></div><div class="card"><div class="card-title">🎁 积分兑换</div><p style="font-size:13px;color:var(--text2);margin-bottom:10px">50积分可兑换1份额外饲料</p><button class="btn outline" onclick="exchangeFeed()">兑换饲料 (50积分→1饲料)</button></div>`; };
 
-  const { stage, size, name, label } = getMonkeyStage();
-
-  if (m.dead) {
-    card.classList.add('dead');
-    wrap.classList.remove('alive');
-    wrap.innerHTML = monkeySVG(0.8, 'baby', true);
-    stageEl.textContent = '已逝';
-    daysEl.textContent = '👻';
-    nameEl.textContent = '小猴叽的灵魂';
-    tipEl.textContent = '超过5天没签到，小猴叽离开了…点击下方按钮重新领养';
-    btn.textContent = '🌱 重新领养';
-    btn.className = 'checkin-btn dead';
-  } else {
-    card.classList.remove('dead');
-    wrap.classList.add('alive');
-    wrap.innerHTML = monkeySVG(size, stage, false);
-    stageEl.textContent = label;
-    // 存活天数
-    const born = m.bornDate ? daysBetween(m.bornDate, todayStr()) + 1 : 1;
-    daysEl.textContent = '第 ' + born + ' 天';
-    nameEl.textContent = name;
-
-    const checked = todayChecked();
-    const life = lifeCountdown();
-    if (checked) {
-      tipEl.textContent = '今天已签到，小猴叽很开心！明天记得继续哦～';
-      btn.textContent = '✅ 今日已签到';
-      btn.className = 'checkin-btn done';
-    } else {
-      if (!m.lastDate) {
-        tipEl.textContent = '快来签到陪我长大吧～';
-      } else if (life <= 1) {
-        tipEl.textContent = '⚠️ 再不签到小猴叽就要饿坏了！';
-      } else if (life <= 2) {
-        tipEl.textContent = '小猴叽有点饿了，快来签到喂它～';
-      } else {
-        tipEl.textContent = '小猴叽在等你签到哦～';
-      }
-      btn.textContent = '📖 签到学习';
-      btn.className = 'checkin-btn';
-    }
-  }
-
-  // 统计
-  document.getElementById('streakNum').textContent = m.streak;
-  document.getElementById('totalNum').textContent = m.total;
-  document.getElementById('lifeNum').textContent = m.dead ? '—' : lifeCountdown();
-}
-
-// ========== 页面切换 ==========
-const PAGES = {
-  home: { title: '我的工作台', icon: '🏠' },
-  study: { title: '学习计划', icon: '📚' },
-  fitness: { title: '健身计划', icon: '💪' },
-  saving: { title: '攒钱计划', icon: '💰' },
-  weight: { title: '每日体重打卡', icon: '⚖️' },
-  kids: { title: '带孩子计划', icon: '👶' }
+RENDERS.calendar=()=>{
+  const now=new Date(); const y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1).getDay(); const days=new Date(y,m+1,0).getDate();
+  let totalTasks=0,doneTasks=0;
+  Object.keys(S.daily).forEach(d=>{ const r=S.daily[d]; ['hanzi','pinyin','english','poem','math','schulte','science','housework','momDiet','momExercise','momWeight'].forEach(k=>{ totalTasks++; if(r[k]&&(r[k].done||r[k]===true)) doneTasks++; }); });
+  let streak=0; let d=new Date();
+  while(true){ const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; if(S.daily[ds]&&Object.keys(S.daily[ds]).length>0){ streak++; d.setDate(d.getDate()-1); } else break; }
+  return `<div class="card"><div class="card-title">📅 ${y}年${m+1}月 打卡日历</div><div class="quiz-stats"><div class="quiz-stat"><div class="quiz-stat-num">${doneTasks}</div><div class="quiz-stat-label">累计完成</div></div><div class="quiz-stat"><div class="quiz-stat-num">${streak}</div><div class="quiz-stat-label">连续打卡</div></div><div class="quiz-stat"><div class="quiz-stat-num">${Object.keys(S.daily).length}</div><div class="quiz-stat-label">活跃天数</div></div></div><div class="calendar">${['日','一','二','三','四','五','六'].map(d=>`<div class="cal-head">${d}</div>`).join('')}${Array(first).fill('<div class="cal-day empty"></div>').join('')}${Array.from({length:days},(_,i)=>{ const day=i+1; const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; const rec=S.daily[ds]; const cnt=rec?Object.keys(rec).filter(k=>rec[k]&&(rec[k].done||rec[k]===true)).length:0; const isToday=ds===today(); let cls='cal-day'; if(isToday) cls+=' today'; if(cnt>=8) cls+=' full'; else if(cnt>0) cls+=' has-record'; return `<div class="${cls}">${day}${cnt>0&&cnt<8?'<div class="cal-dot"></div>':''}</div>`; }).join('')}</div><p style="font-size:11px;color:var(--text2);margin-top:10px;text-align:center">粉色=有打卡，深粉=完成8项以上，边框=今天</p></div>`;
 };
 
-function switchPage(page) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
-  document.getElementById('headerTitle').textContent = PAGES[page].title;
-  closeSidebar();
-  document.getElementById('main').scrollTop = 0;
-  renderAll();
-}
+RENDERS.mom=()=>{
+  const diet=getMomDiet(); const rec=todayRec();
+  const startW=57,target=50,cur=S.mom.weight; const totalLoss=startW-target; const lost=startW-cur; const pct=Math.max(0,Math.min(100,Math.round(lost/totalLoss*100)));
+  const months=['第1月(57→55kg)','第2月(55→53kg)','第3月(53→51kg)','第4月(51→50kg)'];
+  return `<div class="card" style="background:linear-gradient(135deg,var(--pink),#a855f7);color:#fff"><div style="font-size:13px;opacity:0.9;margin-bottom:6px">当前体重</div><div class="weight-big" style="color:#fff">${cur} <span style="font-size:16px">kg</span></div><div style="font-size:13px;opacity:0.9;margin-top:6px">目标 ${target}kg · 已减 ${lost.toFixed(1)}kg</div><div class="pet-progress" style="margin-top:12px"><div class="pet-progress-fill" style="width:${pct}%;background:#fff"></div></div><div style="font-size:11px;opacity:0.8;margin-top:6px">完成进度 ${pct}%</div></div>
+  <div class="card"><div class="card-title">⚖️ 录入今日体重</div><input type="number" class="weight-input" id="momWeightInput" placeholder="输入今天体重，如 56.5" step="0.1" value="${cur}"><button class="btn" onclick="saveMomWeight()">记录体重 +3积分</button>${rec.momWeight?'<p style="font-size:12px;color:var(--green);margin-top:8px;text-align:center">✓ 今日已记录</p>':''}</div>
+  <div class="card"><div class="card-title">🥗 今日月子减脂食谱 <button class="task-speak" onclick="speak('今日推荐：早餐${diet.breakfast}。午餐${diet.lunch}。晚餐${diet.dinner}。注意哺乳期营养，少油少盐，多喝水。')">🔊</button></div><div class="task-item"><div class="task-check ${rec.momDiet?'done':''}" onclick="toggleMom('momDiet')"></div><div class="task-content"><div class="task-text">🌅 早餐：${diet.breakfast}</div></div></div><div class="task-item"><div class="task-check ${rec.momDiet?'done':''}" onclick="toggleMom('momDiet')"></div><div class="task-content"><div class="task-text">☀️ 午餐：${diet.lunch}</div></div></div><div class="task-item"><div class="task-check ${rec.momDiet?'done':''}" onclick="toggleMom('momDiet')"></div><div class="task-content"><div class="task-text">🌙 晚餐：${diet.dinner}</div></div></div><div class="btn-row"><button class="btn outline" onclick="speak('哺乳期饮食禁忌提醒：不要吃生冷食物，不要吃太辣太咸，不要喝酒和咖啡，少油少糖，多喝温水。')">⚠️ 饮食禁忌提醒</button></div></div>
+  <div class="card"><div class="card-title">🏃 今日产后修复运动 <button class="task-speak" onclick="speak('今日运动：${diet.exercise.name}。${diet.exercise.desc}。注意动作要轻柔，不要勉强，感到疼痛立即停止。')">🔊</button></div><div class="task-item"><div class="task-check ${rec.momExercise?'done':''}" onclick="toggleMom('momExercise')"></div><div class="task-content"><div class="task-text">${diet.exercise.name}（约${diet.exercise.min}分钟）</div><div class="task-meta">${diet.exercise.desc}</div></div><span class="task-points">+5积分</span></div><div class="btn-row"><button class="btn speak" onclick="speak('${diet.exercise.desc}，跟我一起做，注意呼吸节奏。')">🎤 动作语音教学</button></div></div>
+  <div class="card"><div class="card-title">📊 月度减重目标</div>${months.map((mm,i)=>`<div class="progress-row"><div class="progress-label" style="width:120px">${mm}</div><div class="progress-track"><div class="progress-fill" style="background:var(--pink);width:${Math.max(0,Math.min(100,(lost-i*2)/2*100))}%"></div></div></div>`).join('')}</div>
+  <div class="card"><div class="card-title">📈 体重记录台账</div>${S.mom.records.length===0?'<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">还没有记录，快录入今天体重吧</div></div>':S.mom.records.slice(0,10).map(r=>`<div class="task-item"><div class="task-check done" style="background:var(--pink);border-color:var(--pink)">⚖</div><div class="task-content"><div class="task-text">${r.weight} kg</div><div class="task-meta">${r.date}</div></div></div>`).join('')}</div>`;
+};
 
-// ========== 侧边栏 ==========
-function openSidebar() {
-  document.getElementById('sidebar').classList.add('open');
-  document.getElementById('overlay').classList.add('show');
-}
-function closeSidebar() {
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('overlay').classList.remove('show');
-}
+RENDERS.hanzi=()=>{ const list=getTodayHanzi(); const rec=todayRec(); if(!rec.hanzi) rec.hanzi={done:false}; return `<div class="card"><div class="card-title">📝 今日生字（人教版一年级上册）<button class="task-speak" onclick="speakHanziAll()">🔊 全部领读</button></div><p style="font-size:12px;color:var(--text2);margin-bottom:12px">每天自动更新10个生字 · 点击田字格听发音</p>${list.map(h=>`<div class="task-item"><div class="tianzi" onclick="speak('${h.char}')"><div class="tianzi-char">${h.char}</div></div><div class="task-content"><div class="task-text">${h.char} <span style="color:var(--blue);font-size:13px">${h.pinyin}</span></div><div class="task-meta">${h.tone} · 组词：${h.word}、${h.word2}</div></div><button class="task-speak" onclick="speak('${h.char}，${h.pinyin}，${h.word}')">🔊</button></div>`).join('')}</div><div class="card"><div class="card-title">✍️ 默写打卡</div><p style="font-size:13px;color:var(--text2);margin-bottom:10px">在纸上按田字格格式默写今日10个生字，完成后打卡</p><button class="btn ${rec.hanzi.done?'':'outline'}" onclick="toggleSimple('hanzi',5,1)">${rec.hanzi.done?'✓ 已完成默写':'完成默写打卡 +5积分 +1饲料'}</button></div>`; };
 
-document.getElementById('menuBtn').addEventListener('click', openSidebar);
-document.getElementById('overlay').addEventListener('click', closeSidebar);
-document.getElementById('navList').addEventListener('click', e => {
-  const item = e.target.closest('.nav-item');
-  if (item) switchPage(item.dataset.page);
-});
+RENDERS.pinyin=()=>{ const list=getTodayPinyin(); const rec=todayRec(); if(!rec.pinyin) rec.pinyin={done:false}; return `<div class="card"><div class="card-title">🔊 今日拼读训练<button class="task-speak" onclick="speakPinyinAll()">🔊 全部领读</button></div><p style="font-size:12px;color:var(--text2);margin-bottom:12px">标准四声拼读 · 跟着语音大声读</p>${list.map(p=>`<div class="task-item"><div style="font-size:28px;font-weight:700;color:var(--purple);width:60px;text-align:center">${p.p}</div><div class="task-content"><div class="task-text">${p.w}</div></div><button class="task-speak" onclick="speak('${p.p}',{lang:'zh-CN',rate:0.6})">🔊</button></div>`).join('')}</div><div class="card"><div class="card-title">🎤 跟读打卡</div><p style="font-size:13px;color:var(--text2);margin-bottom:10px">大声跟读10组拼音，完成后打卡</p><button class="btn ${rec.pinyin.done?'':'outline'}" onclick="toggleSimple('pinyin',5,1)">${rec.pinyin.done?'✓ 已完成跟读':'完成跟读打卡 +5积分 +1饲料'}</button></div>`; };
 
-// ========== 任务管理 ==========
-function addTask(type) {
-  const input = document.getElementById(type + 'Input');
-  const text = input.value.trim();
-  if (!text) { toast('请输入内容'); return; }
-  state[type].unshift({
-    id: Date.now(),
-    text: text,
-    done: false,
-    time: new Date().toLocaleString('zh-CN', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
-  });
-  input.value = '';
-  save();
-  renderTasks(type);
-  renderBadges();
-  renderHome();
-  toast('已添加');
-}
+RENDERS.english=()=>{ const list=getTodayEnglish(); const rec=todayRec(); if(!rec.english) rec.english={done:false}; return `<div class="card"><div class="card-title">🔤 今日英语单词<button class="task-speak" onclick="speakEnglishAll()">🔊 全部领读</button></div><p style="font-size:12px;color:var(--text2);margin-bottom:12px">跟读练习 · 点击喇叭听发音</p>${list.map(w=>`<div class="task-item"><div style="font-size:22px;font-weight:700;color:var(--green);width:90px">${w.en}</div><div class="task-content"><div class="task-text">${w.cn}</div></div><button class="task-speak" onclick="speak('${w.en}, ${w.en}. ${w.cn}',{lang:'en-US',rate:0.7})">🔊</button></div>`).join('')}</div><div class="card"><div class="card-title">🎤 跟读打卡</div><button class="btn ${rec.english.done?'':'outline'}" onclick="toggleSimple('english',5,1)">${rec.english.done?'✓ 已完成跟读':'完成跟读打卡 +5积分 +1饲料'}</button></div>`; };
 
-function toggleTask(type, id) {
-  const task = state[type].find(t => t.id === id);
-  if (task) { task.done = !task.done; save(); renderTasks(type); renderBadges(); renderHome(); }
-}
+RENDERS.poem=()=>{ const p=getTodayPoem(); const rec=todayRec(); if(!rec.poem) rec.poem={done:false}; return `<div class="card"><div class="card-title">📜 ${p.title} · ${p.author}<button class="task-speak" onclick="speakPoem()">🔊 朗读</button></div><div style="font-size:18px;line-height:2;text-align:center;padding:16px;background:var(--bg);border-radius:14px;font-family:KaiTi,STKaiti,serif">${p.text.replace(/，/g,'，<br>').replace(/。/g,'。<br>')}</div></div><div class="card"><div class="card-title">📖 白话释义<button class="task-speak" onclick="speak('${p.mean}')">🔊 讲解</button></div><p style="font-size:14px;line-height:1.8">${p.mean}</p></div><div class="card"><div class="card-title">🎤 背诵打卡</div><p style="font-size:13px;color:var(--text2);margin-bottom:10px">跟着语音背诵，熟练后打卡</p><button class="btn ${rec.poem.done?'':'outline'}" onclick="toggleSimple('poem',8,1)">${rec.poem.done?'✓ 已完成背诵':'完成背诵打卡 +8积分 +1饲料'}</button></div>`; };
 
-function deleteTask(type, id) {
-  state[type] = state[type].filter(t => t.id !== id);
-  save();
-  renderTasks(type);
-  renderBadges();
-  renderHome();
-  toast('已删除');
-}
+let mathState={idx:0,correct:0,wrong:0,done:false,startTime:0};
+RENDERS.math=()=>{ const rec=todayRec(); if(!rec.math) rec.math={done:false,correct:0,wrong:0}; if(rec.math.done&&!mathState.done){mathState.done=true;mathState.correct=rec.math.correct;mathState.wrong=rec.math.wrong;} const probs=getTodayMath(); const cur=mathState.done?null:probs[Math.min(mathState.idx,39)]; return `<div class="card"><div class="card-title">🔢 每日40道 · 10以内加减法</div><div class="quiz-stats"><div class="quiz-stat"><div class="quiz-stat-num">${mathState.done?40:Math.min(mathState.idx+1,40)}</div><div class="quiz-stat-label">当前题</div></div><div class="quiz-stat"><div class="quiz-stat-num" style="color:var(--green)">${mathState.correct}</div><div class="quiz-stat-label">答对</div></div><div class="quiz-stat"><div class="quiz-stat-num" style="color:#ef4444">${mathState.wrong}</div><div class="quiz-stat-label">答错</div></div></div>${mathState.done?`<div class="quiz-result correct">🎉 完成！答对 ${mathState.correct} 题，答错 ${mathState.wrong} 题<br>正确率 ${Math.round(mathState.correct/40*100)}%</div><div class="btn-row"><button class="btn outline" onclick="resetMath()">重新开始</button><button class="btn speak" onclick="speak('今天数学练习完成！答对${mathState.correct}题，答错${mathState.wrong}题，正确率${Math.round(mathState.correct/40*100)}%，继续加油！')">🔊 播报</button></div>`:`<div class="quiz-question">${cur.q}</div><input type="number" class="quiz-input" id="mathAnswer" placeholder="输入答案" onkeydown="if(event.key==='Enter')submitMath(${cur.a})"><div class="btn-row"><button class="btn" onclick="submitMath(${cur.a})">提交</button><button class="btn speak" onclick="speak('${cur.q.replace('= ?','等于多少')}',{rate:0.8})">🔊 读题</button></div><div id="mathResult"></div>`}</div>${rec.math.wrong>0?`<div class="card"><div class="card-title">❌ 错题集</div><p style="font-size:13px;color:var(--text2)">今日答错 ${rec.math.wrong} 题，记得复习哦</p></div>`:''}`; };
 
-function renderTasks(type) {
-  const list = document.getElementById(type + 'List');
-  const count = document.getElementById(type + 'Count');
-  const tasks = state[type];
-  count.textContent = tasks.length + ' 项';
-  if (tasks.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">还没有内容，快来添加吧</div></div>';
-  } else {
-    list.innerHTML = tasks.map(t => `
-      <div class="task-item ${t.done ? 'done' : ''}">
-        <div class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask('${type}', ${t.id})"></div>
-        <div class="task-content">
-          <div class="task-text">${escapeHtml(t.text)}</div>
-          <div class="task-meta">${t.time}</div>
-        </div>
-        <button class="task-delete" onclick="deleteTask('${type}', ${t.id})">×</button>
-      </div>
-    `).join('');
-  }
-  // 进度
-  const done = tasks.filter(t => t.done).length;
-  const total = tasks.length;
-  const pct = total === 0 ? 0 : Math.round(done/total*100);
-  const bar = document.getElementById(type + 'ProgressBar');
-  const num = document.getElementById(type + 'ProgressNum');
-  const text = document.getElementById(type + 'ProgressText');
-  if (bar) bar.style.width = pct + '%';
-  if (num) num.textContent = pct + '%';
-  if (text) text.textContent = done + '/' + total;
-}
+let schulteState={setIdx:0,curIdx:0,startTime:0,times:[],done:false};
+let schulteTimerInt=null;
+RENDERS.schulte=()=>{ if(schulteState.done){ const avg=(schulteState.times.reduce((a,b)=>a+b,0)/schulteState.times.length/1000).toFixed(1); return `<div class="card"><div class="card-title">🎯 舒尔特方格完成</div><div class="quiz-result correct">🎉 5组全部完成！<br>平均用时 ${avg} 秒/组</div>${schulteState.times.map((t,i)=>`<div class="task-item"><div class="task-check done">⏱</div><div class="task-content"><div class="task-text">第${i+1}组</div><div class="task-meta">用时 ${(t/1000).toFixed(1)} 秒</div></div></div>`).join('')}<div class="btn-row"><button class="btn outline" onclick="resetSchulte()">再来一轮</button></div></div>`; } const nums=getSchulteSet(schulteState.setIdx); return `<div class="card"><div class="card-title">🎯 舒尔特方格 · 第${schulteState.setIdx+1}/5组</div><p style="font-size:12px;color:var(--text2);margin-bottom:12px">按 1→16 的顺序依次点击，越快越好</p><div id="schulteTimer" style="text-align:center;font-size:28px;font-weight:700;color:var(--pink);margin-bottom:12px">⏱ 0.0s</div><div class="schulte-grid" id="schulteGrid">${nums.map(n=>`<div class="schulte-cell" data-n="${n}" onclick="schulteClick(${n})">${n}</div>`).join('')}</div><div style="margin-top:12px;font-size:12px;color:var(--text2);text-align:center">已用时间自动记录</div></div><div class="card"><div class="card-title">🧩 今日前庭感统小游戏</div><p style="font-size:14px;line-height:1.6"><b>原地转圈寻宝</b><br>让孩子原地缓慢转3圈后，去指定地方找一个玩具。锻炼前庭觉和平衡感。注意安全，旁边做好保护。</p><button class="btn speak" onclick="speak('今日前庭训练小游戏：原地转圈寻宝。让孩子原地缓慢转三圈，然后去指定地方找一个玩具。这个游戏锻炼前庭觉和平衡感。注意安全，家长在旁边做好保护。')">🔊 玩法讲解</button></div>`; };
 
-function renderBadges() {
-  ['study','fitness','kids'].forEach(type => {
-    const undone = state[type].filter(t => !t.done).length;
-    const badge = document.getElementById('badge-' + type);
-    if (undone > 0) { badge.style.display = 'block'; badge.textContent = undone; }
-    else { badge.style.display = 'none'; }
-  });
-}
+RENDERS.science=()=>{ const s=getTodayScience(); const rec=todayRec(); if(!rec.science) rec.science={done:false}; return `<div class="card"><div class="card-title">🔬 今日科普<button class="task-speak" onclick="speak('${s.title}。${s.content}')">🔊 讲解</button></div><h3 style="font-size:16px;margin-bottom:10px">${s.title}</h3><p style="font-size:14px;line-height:1.8">${s.content}</p></div><div class="card"><div class="card-title">🧪 居家小实验<button class="task-speak" onclick="speak('小实验：${s.exp}')">🔊 步骤讲解</button></div><p style="font-size:14px;line-height:1.8">${s.exp}</p><div style="margin-top:10px;padding:10px;background:rgba(249,115,22,0.1);border-radius:10px;font-size:12px;color:var(--orange)">⚠️ 家长陪同操作，注意安全</div></div><div class="card"><button class="btn ${rec.science.done?'':'outline'}" onclick="toggleSimple('science',5,1)">${rec.science.done?'✓ 已完成学习':'完成学习打卡 +5积分 +1饲料'}</button></div>`; };
 
-// ========== 攒钱 ==========
-let moneyMode = 'in';
-function openMoneyModal(mode) {
-  moneyMode = mode;
-  const titles = { in: '📥 存入金额', out: '📤 取出金额', set: '🎯 设置目标金额' };
-  document.getElementById('modalTitle').textContent = titles[mode];
-  document.getElementById('modalInput').value = '';
-  document.getElementById('modal').classList.add('show');
-  setTimeout(() => document.getElementById('modalInput').focus(), 300);
-}
-function closeModal() {
-  document.getElementById('modal').classList.remove('show');
-}
-function confirmMoney() {
-  const val = parseFloat(document.getElementById('modalInput').value);
-  if (isNaN(val) || val <= 0) { toast('请输入有效金额'); return; }
-  if (moneyMode === 'in') {
-    state.money.current += val;
-    state.money.records.unshift({ id: Date.now(), type: 'in', amount: val, time: nowStr() });
-    toast('已存入 ¥' + val.toFixed(2));
-  } else if (moneyMode === 'out') {
-    if (val > state.money.current) { toast('余额不足'); return; }
-    state.money.current -= val;
-    state.money.records.unshift({ id: Date.now(), type: 'out', amount: val, time: nowStr() });
-    toast('已取出 ¥' + val.toFixed(2));
-  } else if (moneyMode === 'set') {
-    state.money.target = val;
-    toast('目标已设置为 ¥' + val.toFixed(2));
-  }
-  save();
-  renderMoney();
-  renderHome();
-  closeModal();
-}
+RENDERS.housework=()=>{ const h=getTodayHousework(); const rec=todayRec(); if(!rec.housework) rec.housework={done:false,level:''}; return `<div class="card"><div class="card-title">🧹 今日家务 · ${h.level}<button class="task-speak" onclick="speak('今日家务任务：${h.title}。${h.steps.join('。')}。')">🔊 讲解</button></div><h3 style="font-size:18px;margin-bottom:12px">${h.title}</h3>${h.steps.map(s=>`<div class="task-item"><div class="task-check done" style="background:var(--orange);border-color:var(--orange)">▸</div><div class="task-content"><div class="task-text">${s}</div></div></div>`).join('')}</div><div class="card"><div class="card-title">⭐ 劳动评级</div><p style="font-size:13px;color:var(--text2);margin-bottom:10px">完成后根据表现评级</p><div class="btn-row"><button class="btn outline" onclick="finishHousework('⭐ 一般',3)">⭐ +3</button><button class="btn outline" onclick="finishHousework('⭐⭐ 很棒',5)">⭐⭐ +5</button><button class="btn outline" onclick="finishHousework('⭐⭐⭐ 超棒',8)">⭐⭐⭐ +8</button></div>${rec.housework.done?`<p style="font-size:13px;color:var(--green);text-align:center;margin-top:10px">✓ 已完成 · ${rec.housework.level} · +1饲料</p>`:''}</div>`; };
 
-function renderMoney() {
-  document.getElementById('moneyAmount').textContent = '¥' + state.money.current.toFixed(2);
-  document.getElementById('moneyTarget').textContent = '目标：¥' + state.money.target.toLocaleString();
-  const pct = state.money.target === 0 ? 0 : Math.min(100, Math.round(state.money.current / state.money.target * 100));
-  document.getElementById('moneyBar').style.width = pct + '%';
-  const list = document.getElementById('moneyList');
-  document.getElementById('moneyCount').textContent = state.money.records.length + ' 笔';
-  if (state.money.records.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="empty-icon">💰</div><div class="empty-text">还没有记录，点击上方按钮开始攒钱</div></div>';
-  } else {
-    list.innerHTML = state.money.records.map(r => `
-      <div class="task-item">
-        <div class="task-check ${r.type==='in'?'done':''}" style="background:${r.type==='in'?'var(--success)':'var(--danger)'};border-color:${r.type==='in'?'var(--success)':'var(--danger)'}">${r.type==='in'?'↓':'↑'}</div>
-        <div class="task-content">
-          <div class="task-text">${r.type==='in'?'存入':'取出'} ¥${r.amount.toFixed(2)}</div>
-          <div class="task-meta">${r.time}</div>
-        </div>
-        <button class="task-delete" onclick="deleteMoney(${r.id})">×</button>
-      </div>
-    `).join('');
-  }
-}
-function deleteMoney(id) {
-  const r = state.money.records.find(x => x.id === id);
-  if (!r) return;
-  if (r.type === 'in') state.money.current -= r.amount;
-  else state.money.current += r.amount;
-  state.money.records = state.money.records.filter(x => x.id !== id);
-  save();
-  renderMoney();
-  renderHome();
-  toast('已删除记录');
-}
+// 交互
+function toggleSimple(key,points,feed){ const rec=todayRec(); if(!rec[key]) rec[key]={done:false}; rec[key].done=!rec[key].done; if(rec[key].done){ addPoints(points,key+'打卡'); addFeed(feed); } else { S.points=Math.max(0,S.points-points); S.pet.feed=Math.max(0,S.pet.feed-feed); save(); updatePointsPill(); } save(); renderPage(); }
+function toggleMom(key){ const rec=todayRec(); rec[key]=!rec[key]; if(rec[key]){ addPoints(5,key==='momDiet'?'饮食打卡':'运动打卡'); addFeed(1); } else { S.points=Math.max(0,S.points-5); S.pet.feed=Math.max(0,S.pet.feed-1); save(); updatePointsPill(); } save(); renderPage(); }
+function saveMomWeight(){ const v=parseFloat(document.getElementById('momWeightInput').value); if(isNaN(v)||v<=0||v>200){ toast('请输入有效体重'); return; } S.mom.weight=v; S.mom.records.unshift({id:Date.now(),weight:v,date:today()+' '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}); const rec=todayRec(); if(!rec.momWeight){ rec.momWeight=true; addPoints(3,'体重记录'); addFeed(1); } save(); renderPage(); speak(`今日体重${v}公斤记录成功，加油！`); }
+function finishHousework(level,pts){ const rec=todayRec(); if(!rec.housework) rec.housework={done:false}; if(rec.housework.done){ toast('今日已评级'); return; } rec.housework.done=true; rec.housework.level=level; addPoints(pts,'家务劳动'); addFeed(1); save(); renderPage(); speak(`家务劳动完成，评级${level}，获得${pts}积分！`); }
 
-// ========== 体重打卡 ==========
-function addWeight() {
-  const input = document.getElementById('weightInput');
-  const val = parseFloat(input.value);
-  if (isNaN(val) || val <= 0 || val > 500) { toast('请输入有效体重'); return; }
-  const today = todayStr();
-  // 同一天覆盖
-  const existIdx = state.weight.records.findIndex(r => r.date === today);
-  if (existIdx >= 0) {
-    state.weight.records[existIdx].weight = val;
-    toast('今日体重已更新');
-  } else {
-    state.weight.records.unshift({ id: Date.now(), date: today, weight: val });
-    toast('打卡成功！');
-  }
-  input.value = '';
-  save();
-  renderWeight();
-  renderHome();
-}
+function submitMath(answer){ const inp=document.getElementById('mathAnswer'); const val=parseInt(inp.value); if(isNaN(val)){ toast('请输入答案'); return; } const res=document.getElementById('mathResult'); if(val===answer){ mathState.correct++; res.innerHTML='<div class="quiz-result correct">✓ 答对了！</div>'; speak('答对了！'); } else { mathState.wrong++; res.innerHTML=`<div class="quiz-result wrong">✗ 答错了，正确答案是 ${answer}</div>`; speak(`答错了，正确答案是${answer}`); } mathState.idx++; const rec=todayRec(); rec.math={done:false,correct:mathState.correct,wrong:mathState.wrong}; save(); if(mathState.idx>=40){ mathState.done=true; rec.math={done:true,correct:mathState.correct,wrong:mathState.wrong}; addPoints(10,'数学40题完成'); addFeed(2); save(); } setTimeout(()=>{ renderPage(); const ni=document.getElementById('mathAnswer'); if(ni) ni.focus(); },800); }
+function resetMath(){ mathState={idx:0,correct:0,wrong:0,done:false,startTime:0}; const rec=todayRec(); rec.math={done:false,correct:0,wrong:0}; save(); renderPage(); }
 
-function deleteWeight(id) {
-  state.weight.records = state.weight.records.filter(r => r.id !== id);
-  save();
-  renderWeight();
-  renderHome();
-  toast('已删除');
-}
+function schulteClick(n){ if(schulteState.curIdx===0&&schulteState.startTime===0){ schulteState.startTime=Date.now(); schulteTimerInt=setInterval(()=>{ const el=document.getElementById('schulteTimer'); if(el) el.textContent='⏱ '+((Date.now()-schulteState.startTime)/1000).toFixed(1)+'s'; },100); } if(n===schulteState.curIdx+1){ schulteState.curIdx++; const cell=document.querySelector(`.schulte-cell[data-n="${n}"]`); if(cell) cell.classList.add('done'); if(schulteState.curIdx>=16){ clearInterval(schulteTimerInt); const time=Date.now()-schulteState.startTime; schulteState.times.push(time); schulteState.setIdx++; schulteState.curIdx=0; schulteState.startTime=0; if(schulteState.setIdx>=5){ schulteState.done=true; const rec=todayRec(); rec.schulte={done:true}; addPoints(8,'专注力训练完成'); addFeed(1); save(); } setTimeout(renderPage,500); toast(`第${schulteState.setIdx}组完成！用时 ${(time/1000).toFixed(1)}秒`); } } else { const cell=document.querySelector(`.schulte-cell[data-n="${n}"]`); if(cell){ cell.classList.add('wrong'); setTimeout(()=>cell.classList.remove('wrong'),300); } } }
+function resetSchulte(){ if(schulteTimerInt) clearInterval(schulteTimerInt); schulteState={setIdx:0,curIdx:0,startTime:0,times:[],done:false}; renderPage(); }
 
-function renderWeight() {
-  const w = state.weight;
-  const list = document.getElementById('weightList');
-  document.getElementById('weightCount').textContent = w.records.length + ' 条';
+function speakHanziAll(){ const list=getTodayHanzi(); speak('今日生字：'+list.map(h=>`${h.char}，${h.pinyin}，${h.word}`).join('。')); }
+function speakPinyinAll(){ const list=getTodayPinyin(); speak('今日拼读：'+list.map(p=>p.p).join('，'),{rate:0.6}); }
+function speakEnglishAll(){ const list=getTodayEnglish(); speak(list.map(w=>`${w.en}. ${w.cn}`).join('. '),{lang:'en-US',rate:0.7}); }
+function speakPoem(){ const p=getTodayPoem(); speak(`${p.title}，${p.author}。${p.text}`,{rate:0.8}); }
 
-  if (w.records.length === 0) {
-    document.getElementById('weightAmount').textContent = '--';
-    document.getElementById('weightTrend').textContent = '还没有记录哦';
-    document.getElementById('weightBar').style.width = '0%';
-    list.innerHTML = '<div class="empty"><div class="empty-icon">⚖️</div><div class="empty-text">快来记录第一次体重吧</div></div>';
-    return;
-  }
+function updatePointsPill(){ document.getElementById('pointsPill').textContent='⭐ '+S.points; }
+function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('menuBtn').addEventListener('click',openSidebar);
+document.getElementById('overlay').addEventListener('click',closeSidebar);
+document.getElementById('navList').addEventListener('click',e=>{ const it=e.target.closest('.nav-item'); if(it) switchPage(it.dataset.page); });
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2000); }
 
-  // 按日期升序排列用于趋势
-  const sorted = [...w.records].sort((a,b) => a.date.localeCompare(b.date));
-  const latest = sorted[sorted.length - 1];
-  const first = sorted[0];
+const now=new Date(); const wd=['日','一','二','三','四','五','六'];
+document.getElementById('headerDate').textContent=`${now.getMonth()+1}月${now.getDate()}日 · 星期${wd[now.getDay()]}`;
 
-  document.getElementById('weightAmount').textContent = latest.weight.toFixed(1);
+load(); updatePointsPill(); renderPage();
 
-  // 趋势文案
-  const trendEl = document.getElementById('weightTrend');
-  if (sorted.length >= 2) {
-    const prev = sorted[sorted.length - 2];
-    const diff = latest.weight - prev.weight;
-    if (Math.abs(diff) < 0.05) {
-      trendEl.textContent = '与上次基本持平';
-    } else if (diff > 0) {
-      trendEl.textContent = `↑ 较上次 +${diff.toFixed(1)}kg`;
-    } else {
-      trendEl.textContent = `↓ 较上次 ${diff.toFixed(1)}kg`;
-    }
-  } else {
-    trendEl.textContent = '第一次记录，加油！';
-  }
-
-  // 进度条：相对首日变化展示（如果设了目标按目标，否则按首日为基准）
-  const goal = w.goal;
-  let pct = 0;
-  if (goal > 0) {
-    pct = Math.min(100, Math.round(latest.weight / goal * 100));
-  } else {
-    // 用首日为100%，下降展示
-    pct = Math.min(100, Math.round(latest.weight / first.weight * 100));
-  }
-  document.getElementById('weightBar').style.width = pct + '%';
-
-  // 列表按日期降序
-  const desc = [...w.records].sort((a,b) => b.date.localeCompare(a.date));
-  list.innerHTML = desc.map((r, idx) => {
-    let change = '';
-    const idxInSorted = sorted.findIndex(x => x.id === r.id);
-    if (idxInSorted > 0) {
-      const prev = sorted[idxInSorted - 1];
-      const d = r.weight - prev.weight;
-      if (Math.abs(d) < 0.05) change = '<span style="color:var(--text-secondary)">持平</span>';
-      else if (d > 0) change = `<span style="color:var(--danger)">+${d.toFixed(1)}kg</span>`;
-      else change = `<span style="color:var(--success)">${d.toFixed(1)}kg</span>`;
-    } else {
-      change = '<span style="color:var(--text-secondary)">起点</span>';
-    }
-    return `
-      <div class="task-item">
-        <div class="task-check done" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-color:transparent">⚖️</div>
-        <div class="task-content">
-          <div class="task-text">${r.weight.toFixed(1)} kg <span style="font-size:12px;color:var(--text-secondary);margin-left:6px">${change}</span></div>
-          <div class="task-meta">${r.date}</div>
-        </div>
-        <button class="task-delete" onclick="deleteWeight(${r.id})">×</button>
-      </div>
-    `;
-  }).join('');
-}
-
-// ========== 首页 ==========
-function renderHome() {
-  // 问候语
-  const h = new Date().getHours();
-  let greet = '晚上好', sub = '今天辛苦啦';
-  if (h < 6) { greet = '夜深了'; sub = '注意休息'; }
-  else if (h < 11) { greet = '早上好'; sub = '新的一天开始啦'; }
-  else if (h < 14) { greet = '中午好'; sub = '记得吃午饭'; }
-  else if (h < 18) { greet = '下午好'; sub = '继续加油'; }
-  document.getElementById('greeting').textContent = greet + ' 👋';
-  document.getElementById('greetingSub').textContent = sub;
-
-  // 统计
-  const studyDone = state.study.filter(t=>t.done).length;
-  const fitnessDone = state.fitness.filter(t=>t.done).length;
-  const kidsDone = state.kids.filter(t=>t.done).length;
-  document.getElementById('welcomeStats').innerHTML = `
-    <div class="stat-mini"><div class="stat-mini-num">${state.study.length}</div><div class="stat-mini-label">学习</div></div>
-    <div class="stat-mini"><div class="stat-mini-num">${state.fitness.length}</div><div class="stat-mini-label">健身</div></div>
-    <div class="stat-mini"><div class="stat-mini-num">${state.kids.length}</div><div class="stat-mini-label">带娃</div></div>
-    <div class="stat-mini"><div class="stat-mini-num">${state.money.records.length}</div><div class="stat-mini-label">攒钱</div></div>
-    <div class="stat-mini"><div class="stat-mini-num">${state.weight.records.length}</div><div class="stat-mini-label">体重</div></div>
-  `;
-
-  // 概览卡片
-  const cards = [
-    { page:'study', icon:'📚', bg:'rgba(99,102,241,0.12)', color:'#6366f1',
-      title:'学习计划', value: studyDone + '/' + state.study.length,
-      sub: state.study.length ? '已完成 ' + Math.round(studyDone/state.study.length*100) + '%' : '暂无任务',
-      pct: state.study.length ? Math.round(studyDone/state.study.length*100) : 0 },
-    { page:'fitness', icon:'💪', bg:'rgba(255,159,10,0.12)', color:'#ff9f0a',
-      title:'健身计划', value: fitnessDone + '/' + state.fitness.length,
-      sub: state.fitness.length ? '已完成 ' + Math.round(fitnessDone/state.fitness.length*100) + '%' : '暂无任务',
-      pct: state.fitness.length ? Math.round(fitnessDone/state.fitness.length*100) : 0 },
-    { page:'saving', icon:'💰', bg:'rgba(52,199,89,0.12)', color:'#34c759',
-      title:'攒钱计划', value: '¥' + state.money.current.toFixed(0),
-      sub: '目标 ¥' + state.money.target.toLocaleString(),
-      pct: state.money.target ? Math.min(100, Math.round(state.money.current/state.money.target*100)) : 0 },
-    { page:'weight', icon:'⚖️', bg:'rgba(14,165,233,0.12)', color:'#0ea5e9',
-      title:'体重打卡', value: state.weight.records.length ? state.weight.records[0].weight.toFixed(1) + 'kg' : '--',
-      sub: state.weight.records.length ? '共 ' + state.weight.records.length + ' 条记录' : '快来打卡',
-      pct: state.weight.records.length ? 60 : 0 },
-    { page:'kids', icon:'👶', bg:'rgba(255,59,48,0.12)', color:'#ff3b30',
-      title:'带孩子计划', value: kidsDone + '/' + state.kids.length,
-      sub: state.kids.length ? '已完成 ' + Math.round(kidsDone/state.kids.length*100) + '%' : '暂无事项',
-      pct: state.kids.length ? Math.round(kidsDone/state.kids.length*100) : 0 },
-    { page:'home', icon:'🐒', bg:'rgba(245,158,11,0.12)', color:'#d97706',
-      title:'成长小猴', value: 'Lv.' + getMonkeyStage().label,
-      sub: state.monkey.dead ? '小猴叽离开了…' : (state.monkey.streak + '天连续签到'),
-      pct: state.monkey.dead ? 0 : Math.min(100, state.monkey.streak * 10) }
-  ];
-  document.getElementById('overviewGrid').innerHTML = cards.map(c => `
-    <div class="overview-card" onclick="switchPage('${c.page}')">
-      <div class="overview-card-icon" style="background:${c.bg}">${c.icon}</div>
-      <div class="overview-card-title">${c.title}</div>
-      <div class="overview-card-value" style="color:${c.color}">${c.value}</div>
-      <div class="overview-card-sub">${c.sub}</div>
-      <div class="overview-card-bar"><div class="overview-card-bar-fill" style="width:${c.pct}%;background:${c.color}"></div></div>
-    </div>
-  `).join('');
-}
-
-function renderAll() {
-  renderMonkey();
-  renderTasks('study');
-  renderTasks('fitness');
-  renderTasks('kids');
-  renderMoney();
-  renderWeight();
-  renderBadges();
-  renderHome();
-}
-
-// ========== 工具 ==========
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function nowStr() {
-  return new Date().toLocaleString('zh-CN', {year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-}
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
-}
-
-// 回车添加
-['study','fitness','kids'].forEach(type => {
-  document.getElementById(type + 'Input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') addTask(type);
-  });
-});
-document.getElementById('weightInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') addWeight();
-});
-
-// 模态框背景关闭
-document.getElementById('modal').addEventListener('click', e => {
-  if (e.target.id === 'modal') closeModal();
-});
-
-// 日期
-const today = new Date();
-const weekDays = ['日','一','二','三','四','五','六'];
-document.getElementById('headerDate').textContent =
-  `${today.getMonth()+1}月${today.getDate()}日 · 星期${weekDays[today.getDay()]}`;
-
-// 渲染米老鼠头像
-document.getElementById('avatarBox').innerHTML = mickeyAvatarSVG();
-
-// 启动
-load();
-renderAll();
-
-// 每次打开检查猴子状态
-checkMonkeyStatus();
-renderMonkey();
+let lastDate=today();
+setInterval(()=>{ const d=today(); if(d!==lastDate){ lastDate=d; mathState={idx:0,correct:0,wrong:0,done:false,startTime:0}; schulteState={setIdx:0,curIdx:0,startTime:0,times:[],done:false}; renderPage(); toast('🌙 新的一天，内容已更新！'); } },60000);
 </script>
 </body>
 </html>
