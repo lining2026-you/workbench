@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6366f1">
+<title>我的工作台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #818cf8;
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --border: #e5e5ea;
+    --success: #34c759;
+    --warning: #ff9f0a;
+    --danger: #ff3b30;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* 顶部栏 */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    padding: calc(var(--safe-top) + 14px) 16px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.25);
+  }
+  .menu-btn {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    flex-shrink: 0;
+  }
+  .menu-btn:active { background: rgba(255,255,255,0.32); transform: scale(0.94); }
+  .header-title { font-size: 18px; font-weight: 600; flex: 1; }
+  .header-date { font-size: 12px; opacity: 0.85; font-weight: 400; }
+
+  /* 侧边栏遮罩 */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  /* 侧边栏 */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 78%; max-width: 320px;
+    background: #fff;
+    z-index: 300;
+    transform: translateX(-100%);
+    transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column;
+    padding-top: var(--safe-top);
+    box-shadow: 4px 0 32px rgba(0,0,0,0.15);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-header {
+    padding: 24px 20px 20px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .sidebar-avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: #fff;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .sidebar-avatar svg { width: 100%; height: 100%; display: block; }
+  .sidebar-title { font-size: 18px; font-weight: 600; }
+  .sidebar-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+  .nav-list { flex: 1; padding: 12px 10px; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background .15s;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .nav-item:active { background: var(--bg); }
+  .nav-item.active { background: rgba(99,102,241,0.1); color: var(--primary); }
+  .nav-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-icon { background: var(--primary); color: #fff; }
+  .nav-item:not(.active) .nav-icon { background: var(--bg); }
+  .nav-text { flex: 1; }
+  .nav-badge {
+    font-size: 12px;
+    background: var(--danger);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .nav-item.active .nav-badge { background: rgba(255,255,255,0.3); }
+
+  .sidebar-footer {
+    padding: 16px 20px calc(var(--safe-bottom) + 16px);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  /* 主内容 */
+  .main {
+    flex: 1;
+    padding: 16px;
+    padding-bottom: calc(var(--safe-bottom) + 80px);
+    overflow-y: auto;
+  }
+
+  /* 欢迎卡片 */
+  .welcome-card {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(99,102,241,0.25);
+  }
+  .welcome-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .welcome-card p { font-size: 13px; opacity: 0.9; }
+  .welcome-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .stat-mini {
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 10px 2px;
+    text-align: center;
+  }
+  .stat-mini-num { font-size: 16px; font-weight: 700; }
+  .stat-mini-label { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+
+  /* 猴子成长卡片 */
+  .monkey-card {
+    background: linear-gradient(160deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(251,191,36,0.3);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .monkey-card.dead {
+    background: linear-gradient(160deg, #e5e7eb 0%, #d1d5db 50%, #9ca3af 100%);
+    box-shadow: 0 8px 24px rgba(156,163,175,0.3);
+  }
+  .monkey-stage {
+    position: absolute;
+    top: 14px; left: 16px;
+    background: rgba(0,0,0,0.25);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .monkey-days {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: rgba(0,0,0,0.25);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .monkey-svg-wrap {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .monkey-svg-wrap svg {
+    transition: transform .6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: center bottom;
+  }
+  .monkey-svg-wrap.alive svg { animation: monkeyBob 2.4s ease-in-out infinite; }
+  @keyframes monkeyBob {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-6px) rotate(1deg); }
+  }
+  .monkey-name { font-size: 15px; font-weight: 700; color: #78350f; margin-bottom: 2px; }
+  .monkey-card.dead .monkey-name { color: #4b5563; }
+  .monkey-tip { font-size: 12px; color: #92400e; margin-bottom: 14px; min-height: 16px; }
+  .monkey-card.dead .monkey-tip { color: #4b5563; }
+
+  .checkin-btn {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(217,119,6,0.4);
+    transition: transform .15s, box-shadow .2s;
+    width: 100%;
+  }
+  .checkin-btn:active { transform: scale(0.96); }
+  .checkin-btn.done {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 14px rgba(5,150,105,0.4);
+  }
+  .checkin-btn.dead {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+    box-shadow: 0 4px 14px rgba(75,85,99,0.4);
+  }
+  .streak-info {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(120,53,15,0.25);
+  }
+  .streak-item { text-align: center; }
+  .streak-num { font-size: 18px; font-weight: 700; color: #78350f; }
+  .monkey-card.dead .streak-num { color: #4b5563; }
+  .streak-label { font-size: 10px; color: #92400e; margin-top: 2px; }
+  .monkey-card.dead .streak-label { color: #6b7280; }
+
+  /* 概览卡片 */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .overview-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .overview-card:active { transform: scale(0.97); }
+  .overview-card-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .overview-card-title { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+  .overview-card-value { font-size: 22px; font-weight: 700; }
+  .overview-card-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .overview-card-bar {
+    height: 4px;
+    background: var(--bg);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .overview-card-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .4s;
+  }
+
+  /* 计划页 */
+  .plan-header {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .plan-header-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .plan-header-info { flex: 1; }
+  .plan-header-title { font-size: 18px; font-weight: 700; }
+  .plan-header-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  .progress-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .progress-card-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .progress-row:last-child { margin-bottom: 0; }
+  .progress-label { font-size: 13px; color: var(--text-secondary); width: 80px; flex-shrink: 0; }
+  .progress-track { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+  .progress-num { font-size: 12px; font-weight: 600; width: 50px; text-align: right; }
+
+  /* 添加输入区 */
+  .add-section {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .add-row { display: flex; gap: 8px; }
+  .add-input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: var(--bg);
+    outline: none;
+    transition: border-color .2s;
+    font-family: inherit;
+  }
+  .add-input:focus { border-color: var(--primary); background: #fff; }
+  .add-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    flex-shrink: 0;
+  }
+  .add-btn:active { background: var(--primary-dark); transform: scale(0.95); }
+
+  /* 任务/记录列表 */
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 4px 4px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title-count { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+  .task-item {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn .25s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .task-check {
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    font-size: 14px;
+    color: #fff;
+  }
+  .task-check.done { background: var(--success); border-color: var(--success); }
+  .task-check.done::after { content: "✓"; }
+  .task-content { flex: 1; }
+  .task-text { font-size: 14px; line-height: 1.4; }
+  .task-item.done .task-text { color: var(--text-secondary); text-decoration: line-through; }
+  .task-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .task-delete {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 18px;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity .2s, background .2s;
+  }
+  .task-delete:active { background: rgba(255,59,48,0.1); color: var(--danger); opacity: 1; }
+
+  /* 攒钱专用 */
+  .money-display {
+    background: linear-gradient(135deg, #34c759 0%, #30b0c7 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(52,199,89,0.25);
+    text-align: center;
+  }
+  .money-label { font-size: 13px; opacity: 0.9; margin-bottom: 8px; }
+  .money-amount { font-size: 36px; font-weight: 700; letter-spacing: -1px; }
+  .money-target { font-size: 13px; opacity: 0.85; margin-top: 8px; }
+  .money-progress { height: 8px; background: rgba(255,255,255,0.25); border-radius: 4px; margin-top: 16px; overflow: hidden; }
+  .money-progress-fill { height: 100%; background: #fff; border-radius: 4px; transition: width .5s; }
+
+  .money-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .money-btn {
+    background: var(--card);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s;
+  }
+  .money-btn:active { transform: scale(0.96); }
+  .money-btn.in { color: var(--success); }
+  .money-btn.out { color: var(--danger); }
+  .money-btn.set { color: var(--primary); grid-column: span 2; }
+
+  /* 体重打卡专用 */
+  .weight-display {
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(14,165,233,0.25);
+    text-align: center;
+  }
+  .weight-current { font-size: 13px; opacity: 0.9; margin-bottom: 8px; }
+  .weight-amount { font-size: 40px; font-weight: 700; letter-spacing: -1px; }
+  .weight-unit { font-size: 16px; font-weight: 400; margin-left: 4px; }
+  .weight-trend { font-size: 13px; opacity: 0.9; margin-top: 8px; min-height: 18px; }
+  .weight-progress { height: 8px; background: rgba(255,255,255,0.25); border-radius: 4px; margin-top: 16px; overflow: hidden; }
+  .weight-progress-fill { height: 100%; background: #fff; border-radius: 4px; transition: width .5s; }
+
+  .weight-input-row { display: flex; gap: 8px; }
+  .weight-input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: var(--bg);
+    outline: none;
+    transition: border-color .2s;
+    font-family: inherit;
+  }
+  .weight-input:focus { border-color: var(--primary); background: #fff; }
+
+  /* 空状态 */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+  .empty-text { font-size: 14px; }
+
+  /* 模态框 */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 400;
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+  }
+  .modal.show { opacity: 1; pointer-events: auto; }
+  .modal-content {
+    background: #fff;
+    width: 100%; max-width: 500px;
+    border-radius: 24px 24px 0 0;
+    padding: 20px;
+    padding-bottom: calc(var(--safe-bottom) + 20px);
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .modal.show .modal-content { transform: translateY(0); }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+  .modal-title { font-size: 17px; font-weight: 600; margin-bottom: 16px; text-align: center; }
+  .modal-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 12px;
+    font-family: inherit;
+  }
+  .modal-input:focus { border-color: var(--primary); }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .modal-btn.cancel { background: var(--bg); color: var(--text); }
+  .modal-btn.confirm { background: var(--primary); color: #fff; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: calc(var(--safe-top) + 70px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .25s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* tab 隐藏 */
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<div class="header">
+  <button class="menu-btn" id="menuBtn" aria-label="菜单">☰</button>
+  <div style="flex:1">
+    <div class="header-title" id="headerTitle">我的工作台</div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+</div>
+
+<!-- 遮罩 -->
+<div class="overlay" id="overlay"></div>
+
+<!-- 侧边栏 -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-avatar" id="avatarBox"></div>
+    <div>
+      <div class="sidebar-title">我的工作台</div>
+      <div class="sidebar-sub">让每一天都有计划</div>
+    </div>
+  </div>
+  <div class="nav-list" id="navList">
+    <div class="nav-item active" data-page="home">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-text">首页概览</div>
+    </div>
+    <div class="nav-item" data-page="study">
+      <div class="nav-icon">📚</div>
+      <div class="nav-text">学习计划</div>
+      <div class="nav-badge" id="badge-study" style="display:none">0</div>
+    </div>
+    <div class="nav-item" data-page="fitness">
+      <div class="nav-icon">💪</div>
+      <div class="nav-text">健身计划</div>
+      <div class="nav-badge" id="badge-fitness" style="display:none">0</div>
+    </div>
+    <div class="nav-item" data-page="saving">
+      <div class="nav-icon">💰</div>
+      <div class="nav-text">攒钱计划</div>
+    </div>
+    <div class="nav-item" data-page="weight">
+      <div class="nav-icon">⚖️</div>
+      <div class="nav-text">每日体重打卡</div>
+    </div>
+    <div class="nav-item" data-page="kids">
+      <div class="nav-icon">👶</div>
+      <div class="nav-text">带孩子计划</div>
+      <div class="nav-badge" id="badge-kids" style="display:none">0</div>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    工作台 v1.1 · 数据本地保存
+  </div>
+</div>
+
+<!-- 主内容 -->
+<div class="main" id="main">
+
+  <!-- 首页 -->
+  <div class="page active" id="page-home">
+    <div class="welcome-card">
+      <h2 id="greeting">你好 👋</h2>
+      <p id="greetingSub">今天也要加油哦</p>
+      <div class="welcome-stats" id="welcomeStats"></div>
+    </div>
+
+    <!-- 猴子成长卡片 -->
+    <div class="monkey-card" id="monkeyCard">
+      <div class="monkey-stage" id="monkeyStage">幼崽</div>
+      <div class="monkey-days" id="monkeyDays">第 0 天</div>
+      <div class="monkey-svg-wrap alive" id="monkeyWrap"></div>
+      <div class="monkey-name" id="monkeyName">小猴叽</div>
+      <div class="monkey-tip" id="monkeyTip">快来签到陪我长大吧～</div>
+      <button class="checkin-btn" id="checkinBtn" onclick="checkin()">📖 签到学习</button>
+      <div class="streak-info">
+        <div class="streak-item">
+          <div class="streak-num" id="streakNum">0</div>
+          <div class="streak-label">连续签到</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-num" id="totalNum">0</div>
+          <div class="streak-label">累计签到</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-num" id="lifeNum">5</div>
+          <div class="streak-label">存活倒计时</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">计划概览</div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- 学习计划 -->
+  <div class="page" id="page-study">
+    <div class="plan-header">
+      <div class="plan-header-icon" style="background:rgba(99,102,241,0.12)">📚</div>
+      <div class="plan-header-info">
+        <div class="plan-header-title">学习计划</div>
+        <div class="plan-header-sub">持续学习，保持成长</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-card-title">
+        <span>今日完成进度</span>
+        <span id="studyProgressText" style="color:var(--primary)">0/0</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">完成率</div>
+        <div class="progress-track"><div class="progress-fill" id="studyProgressBar" style="background:var(--primary);width:0%"></div></div>
+        <div class="progress-num" id="studyProgressNum">0%</div>
+      </div>
+    </div>
+    <div class="add-section">
+      <div class="add-row">
+        <input type="text" class="add-input" id="studyInput" placeholder="添加学习任务，如：读书30分钟">
+        <button class="add-btn" onclick="addTask('study')">添加</button>
+      </div>
+    </div>
+    <div class="section-title">
+      <span>学习任务</span>
+      <span class="section-title-count" id="studyCount">0 项</span>
+    </div>
+    <div class="task-list" id="studyList"></div>
+  </div>
+
+  <!-- 健身计划 -->
+  <div class="page" id="page-fitness">
+    <div class="plan-header">
+      <div class="plan-header-icon" style="background:rgba(255,159,10,0.12)">💪</div>
+      <div class="plan-header-info">
+        <div class="plan-header-title">健身计划</div>
+        <div class="plan-header-sub">坚持运动，保持健康</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-card-title">
+        <span>本周打卡</span>
+        <span id="fitnessProgressText" style="color:var(--warning)">0/7 天</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">完成率</div>
+        <div class="progress-track"><div class="progress-fill" id="fitnessProgressBar" style="background:var(--warning);width:0%"></div></div>
+        <div class="progress-num" id="fitnessProgressNum">0%</div>
+      </div>
+    </div>
+    <div class="add-section">
+      <div class="add-row">
+        <input type="text" class="add-input" id="fitnessInput" placeholder="添加健身任务，如：跑步3公里">
+        <button class="add-btn" onclick="addTask('fitness')">添加</button>
+      </div>
+    </div>
+    <div class="section-title">
+      <span>健身任务</span>
+      <span class="section-title-count" id="fitnessCount">0 项</span>
+    </div>
+    <div class="task-list" id="fitnessList"></div>
+  </div>
+
+  <!-- 攒钱计划 -->
+  <div class="page" id="page-saving">
+    <div class="plan-header">
+      <div class="plan-header-icon" style="background:rgba(52,199,89,0.12)">💰</div>
+      <div class="plan-header-info">
+        <div class="plan-header-title">攒钱计划</div>
+        <div class="plan-header-sub">积少成多，财富自由</div>
+      </div>
+    </div>
+    <div class="money-display">
+      <div class="money-label">已攒金额</div>
+      <div class="money-amount" id="moneyAmount">¥0.00</div>
+      <div class="money-target" id="moneyTarget">目标：¥10,000</div>
+      <div class="money-progress"><div class="money-progress-fill" id="moneyBar" style="width:0%"></div></div>
+    </div>
+    <div class="money-actions">
+      <button class="money-btn in" onclick="openMoneyModal('in')">📥 存入</button>
+      <button class="money-btn out" onclick="openMoneyModal('out')">📤 取出</button>
+      <button class="money-btn set" onclick="openMoneyModal('set')">🎯 设置目标</button>
+    </div>
+    <div class="section-title">
+      <span>收支记录</span>
+      <span class="section-title-count" id="moneyCount">0 笔</span>
+    </div>
+    <div class="task-list" id="moneyList"></div>
+  </div>
+
+  <!-- 每日体重打卡 -->
+  <div class="page" id="page-weight">
+    <div class="plan-header">
+      <div class="plan-header-icon" style="background:rgba(14,165,233,0.12)">⚖️</div>
+      <div class="plan-header-info">
+        <div class="plan-header-title">每日体重打卡</div>
+        <div class="plan-header-sub">记录变化，见证坚持</div>
+      </div>
+    </div>
+    <div class="weight-display">
+      <div class="weight-current">当前体重</div>
+      <div class="weight-amount"><span id="weightAmount">--</span><span class="weight-unit">kg</span></div>
+      <div class="weight-trend" id="weightTrend">还没有记录哦</div>
+      <div class="weight-progress"><div class="weight-progress-fill" id="weightBar" style="width:0%"></div></div>
+    </div>
+    <div class="add-section">
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">今日打卡（kg）</div>
+      <div class="weight-input-row">
+        <input type="number" class="weight-input" id="weightInput" placeholder="输入今天体重，如 65.5" step="0.1">
+        <button class="add-btn" onclick="addWeight()">打卡</button>
+      </div>
+    </div>
+    <div class="section-title">
+      <span>历史记录</span>
+      <span class="section-title-count" id="weightCount">0 条</span>
+    </div>
+    <div class="task-list" id="weightList"></div>
+  </div>
+
+  <!-- 带孩子计划 -->
+  <div class="page" id="page-kids">
+    <div class="plan-header">
+      <div class="plan-header-icon" style="background:rgba(255,59,48,0.12)">👶</div>
+      <div class="plan-header-info">
+        <div class="plan-header-title">带孩子计划</div>
+        <div class="plan-header-sub">陪伴成长，记录美好</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-card-title">
+        <span>今日完成进度</span>
+        <span id="kidsProgressText" style="color:var(--danger)">0/0</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">完成率</div>
+        <div class="progress-track"><div class="progress-fill" id="kidsProgressBar" style="background:var(--danger);width:0%"></div></div>
+        <div class="progress-num" id="kidsProgressNum">0%</div>
+      </div>
+    </div>
+    <div class="add-section">
+      <div class="add-row">
+        <input type="text" class="add-input" id="kidsInput" placeholder="添加带娃事项，如：陪读绘本20分钟">
+        <button class="add-btn" onclick="addTask('kids')">添加</button>
+      </div>
+    </div>
+    <div class="section-title">
+      <span>带娃事项</span>
+      <span class="section-title-count" id="kidsCount">0 项</span>
+    </div>
+    <div class="task-list" id="kidsList"></div>
+  </div>
+
+</div>
+
+<!-- 模态框 -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">存入金额</div>
+    <input type="number" class="modal-input" id="modalInput" placeholder="请输入金额" step="0.01">
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">取消</button>
+      <button class="modal-btn confirm" onclick="confirmMoney()">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== 数据层 ==========
+const STORE_KEY = 'workbench_data_v2';
+let state = {
+  study: [],
+  fitness: [],
+  kids: [],
+  money: { current: 0, target: 10000, records: [] },
+  weight: { records: [], goal: 0 },
+  monkey: {
+    streak: 0,        // 连续签到
+    total: 0,         // 累计签到
+    lastDate: '',     // 上次签到日期 YYYY-MM-DD
+    bornDate: '',     // 出生日期
+    dead: false,      // 是否死亡
+    deadDate: ''      // 死亡日期
+  }
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // 合并确保新字段存在
+      state = {
+        study: parsed.study || [],
+        fitness: parsed.fitness || [],
+        kids: parsed.kids || [],
+        money: Object.assign(state.money, parsed.money || {}),
+        weight: Object.assign(state.weight, parsed.weight || {}),
+        monkey: Object.assign(state.monkey, parsed.monkey || {})
+      };
+    }
+  } catch(e) {}
+}
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+// ========== 米老鼠头像 SVG ==========
+function mickeyAvatarSVG() {
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <!-- 左耳 -->
+    <circle cx="24" cy="28" r="16" fill="#1a1a1a"/>
+    <!-- 右耳 -->
+    <circle cx="76" cy="28" r="16" fill="#1a1a1a"/>
+    <!-- 脸 -->
+    <ellipse cx="50" cy="58" rx="32" ry="30" fill="#1a1a1a"/>
+    <!-- 脸部浅色区 -->
+    <ellipse cx="50" cy="68" rx="22" ry="16" fill="#ffd9b3"/>
+    <!-- 眼睛白 -->
+    <ellipse cx="40" cy="52" rx="6" ry="8" fill="#fff"/>
+    <ellipse cx="60" cy="52" rx="6" ry="8" fill="#fff"/>
+    <!-- 眼珠 -->
+    <ellipse cx="41" cy="54" rx="3" ry="4" fill="#1a1a1a"/>
+    <ellipse cx="61" cy="54" rx="3" ry="4" fill="#1a1a1a"/>
+    <!-- 眼睛高光 -->
+    <circle cx="42" cy="52" r="1.2" fill="#fff"/>
+    <circle cx="62" cy="52" r="1.2" fill="#fff"/>
+    <!-- 鼻子 -->
+    <ellipse cx="50" cy="64" rx="4" ry="3" fill="#1a1a1a"/>
+    <!-- 嘴 -->
+    <path d="M 44 70 Q 50 76 56 70" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- 腮红 -->
+    <circle cx="34" cy="64" r="3" fill="#ff9e9e" opacity="0.6"/>
+    <circle cx="66" cy="64" r="3" fill="#ff9e9e" opacity="0.6"/>
+  </svg>`;
+}
+
+// ========== 猴子 SVG（按成长阶段） ==========
+// size: 缩放比例 0.5 ~ 1.4
+// stage: 'baby' | 'child' | 'teen' | 'adult'
+// dead: 是否死亡
+function monkeySVG(size, stage, dead) {
+  const w = 120, h = 140;
+  // 颜色随阶段变化
+  const fur = dead ? '#9ca3af' : (stage === 'baby' ? '#c9a063' : stage === 'child' ? '#a87a45' : stage === 'teen' ? '#8b6239' : '#6b4423');
+  const skin = dead ? '#d1d5db' : '#f4c896';
+  const eyeColor = dead ? '#9ca3af' : '#1a1a1a';
+  const cheek = dead ? 'rgba(156,163,175,0.4)' : 'rgba(255,140,140,0.6)';
+
+  // 表情：死亡用 X 眼，开心用圆眼
+  const leftEye = dead
+    ? `<path d="M 48 60 L 54 66 M 54 60 L 48 66" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round"/>`
+    : `<circle cx="51" cy="63" r="4" fill="${eyeColor}"/><circle cx="52.5" cy="61.5" r="1.3" fill="#fff"/>`;
+  const rightEye = dead
+    ? `<path d="M 66 60 L 72 66 M 72 60 L 66 66" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round"/>`
+    : `<circle cx="69" cy="63" r="4" fill="${eyeColor}"/><circle cx="70.5" cy="61.5" r="1.3" fill="#fff"/>`;
+  const mouth = dead
+    ? `<path d="M 56 82 Q 60 78 64 82" stroke="${eyeColor}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M 54 80 Q 60 86 66 80" stroke="${eyeColor}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+  // 成长道具：成年加个小皇冠或香蕉
+  let accessory = '';
+  if (!dead) {
+    if (stage === 'teen') {
+      // 香蕉
+      accessory = `<path d="M 88 40 Q 96 36 94 48 Q 92 54 86 52 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1"/>`;
+    } else if (stage === 'adult') {
+      // 小皇冠
+      accessory = `<path d="M 40 22 L 46 14 L 52 22 L 60 12 L 68 22 L 74 14 L 80 22 L 80 28 L 40 28 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><circle cx="60" cy="16" r="2" fill="#ef4444"/>`;
+    }
+  }
+
+  // 死亡时加光环
+  const halo = dead ? `<ellipse cx="60" cy="20" rx="22" ry="6" fill="none" stroke="#e5e7eb" stroke-width="2.5" opacity="0.8"/>` : '';
+
+  return `<svg viewBox="0 0 120 140" width="${w * size}" height="${h * size}" xmlns="http://www.w3.org/2000/svg">
+    ${halo}
+    <!-- 尾巴 -->
+    <path d="M 95 100 Q 110 95 108 80 Q 106 70 100 75" stroke="${fur}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- 身体 -->
+    <ellipse cx="60" cy="105" rx="26" ry="22" fill="${fur}"/>
+    <!-- 肚皮 -->
+    <ellipse cx="60" cy="110" rx="16" ry="14" fill="${skin}"/>
+    <!-- 左臂 -->
+    <ellipse cx="36" cy="100" rx="8" ry="14" fill="${fur}" transform="rotate(-15 36 100)"/>
+    <!-- 右臂 -->
+    <ellipse cx="84" cy="100" rx="8" ry="14" fill="${fur}" transform="rotate(15 84 100)"/>
+    <!-- 左脚 -->
+    <ellipse cx="46" cy="128" rx="9" ry="6" fill="${fur}"/>
+    <!-- 右脚 -->
+    <ellipse cx="74" cy="128" rx="9" ry="6" fill="${fur}"/>
+    <!-- 头 -->
+    <circle cx="60" cy="55" r="30" fill="${fur}"/>
+    <!-- 脸 -->
+    <ellipse cx="60" cy="62" rx="22" ry="20" fill="${skin}"/>
+    <!-- 耳朵 -->
+    <circle cx="32" cy="48" r="9" fill="${fur}"/>
+    <circle cx="88" cy="48" r="9" fill="${fur}"/>
+    <circle cx="32" cy="48" r="5" fill="${skin}"/>
+    <circle cx="88" cy="48" r="5" fill="${skin}"/>
+    <!-- 腮红 -->
+    <circle cx="44" cy="68" r="4" fill="${cheek}"/>
+    <circle cx="76" cy="68" r="4" fill="${cheek}"/>
+    <!-- 眉毛 -->
+    <path d="M 45 55 Q 51 52 57 55" stroke="${fur}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M 63 55 Q 69 52 75 55" stroke="${fur}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- 眼睛 -->
+    ${leftEye}
+    ${rightEye}
+    <!-- 鼻孔 -->
+    <ellipse cx="57" cy="74" rx="1.2" ry="1.8" fill="${eyeColor}"/>
+    <ellipse cx="63" cy="74" rx="1.2" ry="1.8" fill="${eyeColor}"/>
+    <!-- 嘴 -->
+    ${mouth}
+    ${accessory}
+  </svg>`;
+}
+
+// ========== 猴子成长逻辑 ==========
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function daysBetween(d1, d2) {
+  const a = new Date(d1), b = new Date(d2);
+  return Math.floor((b - a) / 86400000);
+}
+
+// 根据累计签到决定阶段和大小
+function getMonkeyStage() {
+  const t = state.monkey.total;
+  if (t < 3) return { stage: 'baby', size: 0.5, name: '幼崽', label: '幼崽' };
+  if (t < 7) return { stage: 'child', size: 0.7, name: '小猴', label: '小猴' };
+  if (t < 15) return { stage: 'teen', size: 0.9, name: '少年猴', label: '少年' };
+  if (t < 30) return { stage: 'adult', size: 1.05, name: '成年猴', label: '成年' };
+  return { stage: 'adult', size: 1.25, name: '猴大王', label: '大王' };
+}
+
+// 检查死亡 / 逾期逻辑（打开时调用）
+function checkMonkeyStatus() {
+  const m = state.monkey;
+  if (m.dead) {
+    // 死亡超过 3 天可复活（重新领养）
+    return;
+  }
+  if (!m.lastDate) return; // 还没开始签到，不计时
+  const gap = daysBetween(m.lastDate, todayStr());
+  if (gap > 5) {
+    m.dead = true;
+    m.deadDate = todayStr();
+    m.streak = 0;
+    save();
+  }
+}
+
+// 存活倒计时：距上次签到过了几天，剩余 = 5 - gap
+function lifeCountdown() {
+  const m = state.monkey;
+  if (m.dead) return 0;
+  if (!m.lastDate) return 5; // 未开始签到，给5天宽限
+  const gap = daysBetween(m.lastDate, todayStr());
+  return Math.max(0, 5 - gap);
+}
+
+function todayChecked() {
+  return state.monkey.lastDate === todayStr();
+}
+
+function checkin() {
+  const m = state.monkey;
+  if (m.dead) {
+    // 复活：重新领养
+    m.dead = false;
+    m.deadDate = '';
+    m.streak = 1;
+    m.total = m.total + 1;
+    m.lastDate = todayStr();
+    if (!m.bornDate) m.bornDate = todayStr();
+    save();
+    renderMonkey();
+    renderHome();
+    toast('🎉 小猴叽复活啦！好好照顾它哦');
+    return;
+  }
+  if (todayChecked()) {
+    toast('今天已经签到过啦～明天再来');
+    return;
+  }
+  // 计算连续
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
+  if (m.lastDate === yStr) {
+    m.streak += 1;
+  } else {
+    m.streak = 1;
+  }
+  m.total += 1;
+  m.lastDate = todayStr();
+  if (!m.bornDate) m.bornDate = todayStr();
+  save();
+  renderMonkey();
+  renderHome();
+
+  const { stage, name } = getMonkeyStage();
+  const msgs = {
+    baby: '小猴叽吃饱啦，长大了一点点～',
+    child: '小猴叽活蹦乱跳，越来越壮啦！',
+    teen: '少年猴精力充沛，还能继续长！',
+    adult: '猴大王神采奕奕，威风凛凛！'
+  };
+  toast(msgs[stage] || '签到成功！');
+}
+
+function renderMonkey() {
+  checkMonkeyStatus();
+  const m = state.monkey;
+  const card = document.getElementById('monkeyCard');
+  const wrap = document.getElementById('monkeyWrap');
+  const btn = document.getElementById('checkinBtn');
+  const stageEl = document.getElementById('monkeyStage');
+  const daysEl = document.getElementById('monkeyDays');
+  const nameEl = document.getElementById('monkeyName');
+  const tipEl = document.getElementById('monkeyTip');
+
+  const { stage, size, name, label } = getMonkeyStage();
+
+  if (m.dead) {
+    card.classList.add('dead');
+    wrap.classList.remove('alive');
+    wrap.innerHTML = monkeySVG(0.8, 'baby', true);
+    stageEl.textContent = '已逝';
+    daysEl.textContent = '👻';
+    nameEl.textContent = '小猴叽的灵魂';
+    tipEl.textContent = '超过5天没签到，小猴叽离开了…点击下方按钮重新领养';
+    btn.textContent = '🌱 重新领养';
+    btn.className = 'checkin-btn dead';
+  } else {
+    card.classList.remove('dead');
+    wrap.classList.add('alive');
+    wrap.innerHTML = monkeySVG(size, stage, false);
+    stageEl.textContent = label;
+    // 存活天数
+    const born = m.bornDate ? daysBetween(m.bornDate, todayStr()) + 1 : 1;
+    daysEl.textContent = '第 ' + born + ' 天';
+    nameEl.textContent = name;
+
+    const checked = todayChecked();
+    const life = lifeCountdown();
+    if (checked) {
+      tipEl.textContent = '今天已签到，小猴叽很开心！明天记得继续哦～';
+      btn.textContent = '✅ 今日已签到';
+      btn.className = 'checkin-btn done';
+    } else {
+      if (!m.lastDate) {
+        tipEl.textContent = '快来签到陪我长大吧～';
+      } else if (life <= 1) {
+        tipEl.textContent = '⚠️ 再不签到小猴叽就要饿坏了！';
+      } else if (life <= 2) {
+        tipEl.textContent = '小猴叽有点饿了，快来签到喂它～';
+      } else {
+        tipEl.textContent = '小猴叽在等你签到哦～';
+      }
+      btn.textContent = '📖 签到学习';
+      btn.className = 'checkin-btn';
+    }
+  }
+
+  // 统计
+  document.getElementById('streakNum').textContent = m.streak;
+  document.getElementById('totalNum').textContent = m.total;
+  document.getElementById('lifeNum').textContent = m.dead ? '—' : lifeCountdown();
+}
+
+// ========== 页面切换 ==========
+const PAGES = {
+  home: { title: '我的工作台', icon: '🏠' },
+  study: { title: '学习计划', icon: '📚' },
+  fitness: { title: '健身计划', icon: '💪' },
+  saving: { title: '攒钱计划', icon: '💰' },
+  weight: { title: '每日体重打卡', icon: '⚖️' },
+  kids: { title: '带孩子计划', icon: '👶' }
+};
+
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  document.getElementById('headerTitle').textContent = PAGES[page].title;
+  closeSidebar();
+  document.getElementById('main').scrollTop = 0;
+  renderAll();
+}
+
+// ========== 侧边栏 ==========
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+document.getElementById('menuBtn').addEventListener('click', openSidebar);
+document.getElementById('overlay').addEventListener('click', closeSidebar);
+document.getElementById('navList').addEventListener('click', e => {
+  const item = e.target.closest('.nav-item');
+  if (item) switchPage(item.dataset.page);
+});
+
+// ========== 任务管理 ==========
+function addTask(type) {
+  const input = document.getElementById(type + 'Input');
+  const text = input.value.trim();
+  if (!text) { toast('请输入内容'); return; }
+  state[type].unshift({
+    id: Date.now(),
+    text: text,
+    done: false,
+    time: new Date().toLocaleString('zh-CN', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+  });
+  input.value = '';
+  save();
+  renderTasks(type);
+  renderBadges();
+  renderHome();
+  toast('已添加');
+}
+
+function toggleTask(type, id) {
+  const task = state[type].find(t => t.id === id);
+  if (task) { task.done = !task.done; save(); renderTasks(type); renderBadges(); renderHome(); }
+}
+
+function deleteTask(type, id) {
+  state[type] = state[type].filter(t => t.id !== id);
+  save();
+  renderTasks(type);
+  renderBadges();
+  renderHome();
+  toast('已删除');
+}
+
+function renderTasks(type) {
+  const list = document.getElementById(type + 'List');
+  const count = document.getElementById(type + 'Count');
+  const tasks = state[type];
+  count.textContent = tasks.length + ' 项';
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">还没有内容，快来添加吧</div></div>';
+  } else {
+    list.innerHTML = tasks.map(t => `
+      <div class="task-item ${t.done ? 'done' : ''}">
+        <div class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask('${type}', ${t.id})"></div>
+        <div class="task-content">
+          <div class="task-text">${escapeHtml(t.text)}</div>
+          <div class="task-meta">${t.time}</div>
+        </div>
+        <button class="task-delete" onclick="deleteTask('${type}', ${t.id})">×</button>
+      </div>
+    `).join('');
+  }
+  // 进度
+  const done = tasks.filter(t => t.done).length;
+  const total = tasks.length;
+  const pct = total === 0 ? 0 : Math.round(done/total*100);
+  const bar = document.getElementById(type + 'ProgressBar');
+  const num = document.getElementById(type + 'ProgressNum');
+  const text = document.getElementById(type + 'ProgressText');
+  if (bar) bar.style.width = pct + '%';
+  if (num) num.textContent = pct + '%';
+  if (text) text.textContent = done + '/' + total;
+}
+
+function renderBadges() {
+  ['study','fitness','kids'].forEach(type => {
+    const undone = state[type].filter(t => !t.done).length;
+    const badge = document.getElementById('badge-' + type);
+    if (undone > 0) { badge.style.display = 'block'; badge.textContent = undone; }
+    else { badge.style.display = 'none'; }
+  });
+}
+
+// ========== 攒钱 ==========
+let moneyMode = 'in';
+function openMoneyModal(mode) {
+  moneyMode = mode;
+  const titles = { in: '📥 存入金额', out: '📤 取出金额', set: '🎯 设置目标金额' };
+  document.getElementById('modalTitle').textContent = titles[mode];
+  document.getElementById('modalInput').value = '';
+  document.getElementById('modal').classList.add('show');
+  setTimeout(() => document.getElementById('modalInput').focus(), 300);
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+function confirmMoney() {
+  const val = parseFloat(document.getElementById('modalInput').value);
+  if (isNaN(val) || val <= 0) { toast('请输入有效金额'); return; }
+  if (moneyMode === 'in') {
+    state.money.current += val;
+    state.money.records.unshift({ id: Date.now(), type: 'in', amount: val, time: nowStr() });
+    toast('已存入 ¥' + val.toFixed(2));
+  } else if (moneyMode === 'out') {
+    if (val > state.money.current) { toast('余额不足'); return; }
+    state.money.current -= val;
+    state.money.records.unshift({ id: Date.now(), type: 'out', amount: val, time: nowStr() });
+    toast('已取出 ¥' + val.toFixed(2));
+  } else if (moneyMode === 'set') {
+    state.money.target = val;
+    toast('目标已设置为 ¥' + val.toFixed(2));
+  }
+  save();
+  renderMoney();
+  renderHome();
+  closeModal();
+}
+
+function renderMoney() {
+  document.getElementById('moneyAmount').textContent = '¥' + state.money.current.toFixed(2);
+  document.getElementById('moneyTarget').textContent = '目标：¥' + state.money.target.toLocaleString();
+  const pct = state.money.target === 0 ? 0 : Math.min(100, Math.round(state.money.current / state.money.target * 100));
+  document.getElementById('moneyBar').style.width = pct + '%';
+  const list = document.getElementById('moneyList');
+  document.getElementById('moneyCount').textContent = state.money.records.length + ' 笔';
+  if (state.money.records.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">💰</div><div class="empty-text">还没有记录，点击上方按钮开始攒钱</div></div>';
+  } else {
+    list.innerHTML = state.money.records.map(r => `
+      <div class="task-item">
+        <div class="task-check ${r.type==='in'?'done':''}" style="background:${r.type==='in'?'var(--success)':'var(--danger)'};border-color:${r.type==='in'?'var(--success)':'var(--danger)'}">${r.type==='in'?'↓':'↑'}</div>
+        <div class="task-content">
+          <div class="task-text">${r.type==='in'?'存入':'取出'} ¥${r.amount.toFixed(2)}</div>
+          <div class="task-meta">${r.time}</div>
+        </div>
+        <button class="task-delete" onclick="deleteMoney(${r.id})">×</button>
+      </div>
+    `).join('');
+  }
+}
+function deleteMoney(id) {
+  const r = state.money.records.find(x => x.id === id);
+  if (!r) return;
+  if (r.type === 'in') state.money.current -= r.amount;
+  else state.money.current += r.amount;
+  state.money.records = state.money.records.filter(x => x.id !== id);
+  save();
+  renderMoney();
+  renderHome();
+  toast('已删除记录');
+}
+
+// ========== 体重打卡 ==========
+function addWeight() {
+  const input = document.getElementById('weightInput');
+  const val = parseFloat(input.value);
+  if (isNaN(val) || val <= 0 || val > 500) { toast('请输入有效体重'); return; }
+  const today = todayStr();
+  // 同一天覆盖
+  const existIdx = state.weight.records.findIndex(r => r.date === today);
+  if (existIdx >= 0) {
+    state.weight.records[existIdx].weight = val;
+    toast('今日体重已更新');
+  } else {
+    state.weight.records.unshift({ id: Date.now(), date: today, weight: val });
+    toast('打卡成功！');
+  }
+  input.value = '';
+  save();
+  renderWeight();
+  renderHome();
+}
+
+function deleteWeight(id) {
+  state.weight.records = state.weight.records.filter(r => r.id !== id);
+  save();
+  renderWeight();
+  renderHome();
+  toast('已删除');
+}
+
+function renderWeight() {
+  const w = state.weight;
+  const list = document.getElementById('weightList');
+  document.getElementById('weightCount').textContent = w.records.length + ' 条';
+
+  if (w.records.length === 0) {
+    document.getElementById('weightAmount').textContent = '--';
+    document.getElementById('weightTrend').textContent = '还没有记录哦';
+    document.getElementById('weightBar').style.width = '0%';
+    list.innerHTML = '<div class="empty"><div class="empty-icon">⚖️</div><div class="empty-text">快来记录第一次体重吧</div></div>';
+    return;
+  }
+
+  // 按日期升序排列用于趋势
+  const sorted = [...w.records].sort((a,b) => a.date.localeCompare(b.date));
+  const latest = sorted[sorted.length - 1];
+  const first = sorted[0];
+
+  document.getElementById('weightAmount').textContent = latest.weight.toFixed(1);
+
+  // 趋势文案
+  const trendEl = document.getElementById('weightTrend');
+  if (sorted.length >= 2) {
+    const prev = sorted[sorted.length - 2];
+    const diff = latest.weight - prev.weight;
+    if (Math.abs(diff) < 0.05) {
+      trendEl.textContent = '与上次基本持平';
+    } else if (diff > 0) {
+      trendEl.textContent = `↑ 较上次 +${diff.toFixed(1)}kg`;
+    } else {
+      trendEl.textContent = `↓ 较上次 ${diff.toFixed(1)}kg`;
+    }
+  } else {
+    trendEl.textContent = '第一次记录，加油！';
+  }
+
+  // 进度条：相对首日变化展示（如果设了目标按目标，否则按首日为基准）
+  const goal = w.goal;
+  let pct = 0;
+  if (goal > 0) {
+    pct = Math.min(100, Math.round(latest.weight / goal * 100));
+  } else {
+    // 用首日为100%，下降展示
+    pct = Math.min(100, Math.round(latest.weight / first.weight * 100));
+  }
+  document.getElementById('weightBar').style.width = pct + '%';
+
+  // 列表按日期降序
+  const desc = [...w.records].sort((a,b) => b.date.localeCompare(a.date));
+  list.innerHTML = desc.map((r, idx) => {
+    let change = '';
+    const idxInSorted = sorted.findIndex(x => x.id === r.id);
+    if (idxInSorted > 0) {
+      const prev = sorted[idxInSorted - 1];
+      const d = r.weight - prev.weight;
+      if (Math.abs(d) < 0.05) change = '<span style="color:var(--text-secondary)">持平</span>';
+      else if (d > 0) change = `<span style="color:var(--danger)">+${d.toFixed(1)}kg</span>`;
+      else change = `<span style="color:var(--success)">${d.toFixed(1)}kg</span>`;
+    } else {
+      change = '<span style="color:var(--text-secondary)">起点</span>';
+    }
+    return `
+      <div class="task-item">
+        <div class="task-check done" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-color:transparent">⚖️</div>
+        <div class="task-content">
+          <div class="task-text">${r.weight.toFixed(1)} kg <span style="font-size:12px;color:var(--text-secondary);margin-left:6px">${change}</span></div>
+          <div class="task-meta">${r.date}</div>
+        </div>
+        <button class="task-delete" onclick="deleteWeight(${r.id})">×</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ========== 首页 ==========
+function renderHome() {
+  // 问候语
+  const h = new Date().getHours();
+  let greet = '晚上好', sub = '今天辛苦啦';
+  if (h < 6) { greet = '夜深了'; sub = '注意休息'; }
+  else if (h < 11) { greet = '早上好'; sub = '新的一天开始啦'; }
+  else if (h < 14) { greet = '中午好'; sub = '记得吃午饭'; }
+  else if (h < 18) { greet = '下午好'; sub = '继续加油'; }
+  document.getElementById('greeting').textContent = greet + ' 👋';
+  document.getElementById('greetingSub').textContent = sub;
+
+  // 统计
+  const studyDone = state.study.filter(t=>t.done).length;
+  const fitnessDone = state.fitness.filter(t=>t.done).length;
+  const kidsDone = state.kids.filter(t=>t.done).length;
+  document.getElementById('welcomeStats').innerHTML = `
+    <div class="stat-mini"><div class="stat-mini-num">${state.study.length}</div><div class="stat-mini-label">学习</div></div>
+    <div class="stat-mini"><div class="stat-mini-num">${state.fitness.length}</div><div class="stat-mini-label">健身</div></div>
+    <div class="stat-mini"><div class="stat-mini-num">${state.kids.length}</div><div class="stat-mini-label">带娃</div></div>
+    <div class="stat-mini"><div class="stat-mini-num">${state.money.records.length}</div><div class="stat-mini-label">攒钱</div></div>
+    <div class="stat-mini"><div class="stat-mini-num">${state.weight.records.length}</div><div class="stat-mini-label">体重</div></div>
+  `;
+
+  // 概览卡片
+  const cards = [
+    { page:'study', icon:'📚', bg:'rgba(99,102,241,0.12)', color:'#6366f1',
+      title:'学习计划', value: studyDone + '/' + state.study.length,
+      sub: state.study.length ? '已完成 ' + Math.round(studyDone/state.study.length*100) + '%' : '暂无任务',
+      pct: state.study.length ? Math.round(studyDone/state.study.length*100) : 0 },
+    { page:'fitness', icon:'💪', bg:'rgba(255,159,10,0.12)', color:'#ff9f0a',
+      title:'健身计划', value: fitnessDone + '/' + state.fitness.length,
+      sub: state.fitness.length ? '已完成 ' + Math.round(fitnessDone/state.fitness.length*100) + '%' : '暂无任务',
+      pct: state.fitness.length ? Math.round(fitnessDone/state.fitness.length*100) : 0 },
+    { page:'saving', icon:'💰', bg:'rgba(52,199,89,0.12)', color:'#34c759',
+      title:'攒钱计划', value: '¥' + state.money.current.toFixed(0),
+      sub: '目标 ¥' + state.money.target.toLocaleString(),
+      pct: state.money.target ? Math.min(100, Math.round(state.money.current/state.money.target*100)) : 0 },
+    { page:'weight', icon:'⚖️', bg:'rgba(14,165,233,0.12)', color:'#0ea5e9',
+      title:'体重打卡', value: state.weight.records.length ? state.weight.records[0].weight.toFixed(1) + 'kg' : '--',
+      sub: state.weight.records.length ? '共 ' + state.weight.records.length + ' 条记录' : '快来打卡',
+      pct: state.weight.records.length ? 60 : 0 },
+    { page:'kids', icon:'👶', bg:'rgba(255,59,48,0.12)', color:'#ff3b30',
+      title:'带孩子计划', value: kidsDone + '/' + state.kids.length,
+      sub: state.kids.length ? '已完成 ' + Math.round(kidsDone/state.kids.length*100) + '%' : '暂无事项',
+      pct: state.kids.length ? Math.round(kidsDone/state.kids.length*100) : 0 },
+    { page:'home', icon:'🐒', bg:'rgba(245,158,11,0.12)', color:'#d97706',
+      title:'成长小猴', value: 'Lv.' + getMonkeyStage().label,
+      sub: state.monkey.dead ? '小猴叽离开了…' : (state.monkey.streak + '天连续签到'),
+      pct: state.monkey.dead ? 0 : Math.min(100, state.monkey.streak * 10) }
+  ];
+  document.getElementById('overviewGrid').innerHTML = cards.map(c => `
+    <div class="overview-card" onclick="switchPage('${c.page}')">
+      <div class="overview-card-icon" style="background:${c.bg}">${c.icon}</div>
+      <div class="overview-card-title">${c.title}</div>
+      <div class="overview-card-value" style="color:${c.color}">${c.value}</div>
+      <div class="overview-card-sub">${c.sub}</div>
+      <div class="overview-card-bar"><div class="overview-card-bar-fill" style="width:${c.pct}%;background:${c.color}"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderMonkey();
+  renderTasks('study');
+  renderTasks('fitness');
+  renderTasks('kids');
+  renderMoney();
+  renderWeight();
+  renderBadges();
+  renderHome();
+}
+
+// ========== 工具 ==========
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nowStr() {
+  return new Date().toLocaleString('zh-CN', {year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// 回车添加
+['study','fitness','kids'].forEach(type => {
+  document.getElementById(type + 'Input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask(type);
+  });
+});
+document.getElementById('weightInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addWeight();
+});
+
+// 模态框背景关闭
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target.id === 'modal') closeModal();
+});
+
+// 日期
+const today = new Date();
+const weekDays = ['日','一','二','三','四','五','六'];
+document.getElementById('headerDate').textContent =
+  `${today.getMonth()+1}月${today.getDate()}日 · 星期${weekDays[today.getDay()]}`;
+
+// 渲染米老鼠头像
+document.getElementById('avatarBox').innerHTML = mickeyAvatarSVG();
+
+// 启动
+load();
+renderAll();
+
+// 每次打开检查猴子状态
+checkMonkeyStatus();
+renderMonkey();
+</script>
+</body>
+</html>
